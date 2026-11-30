@@ -4,7 +4,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// The whole app presents as "Tasks" (spec F2). Nothing in the manifest mentions chat.
+// The whole app presents as an AI assistant called "Claude" (spec F2). Nothing in the manifest mentions messaging.
 export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
@@ -21,9 +21,9 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
       },
       manifest: {
-        name: 'Tasks',
-        short_name: 'Tasks',
-        description: 'Simple task list',
+        name: 'Claude',
+        short_name: 'Claude',
+        description: 'AI assistant',
         start_url: '/',
         scope: '/',
         display: 'standalone',

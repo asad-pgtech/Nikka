@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, field_validator
 from typing_extensions import Annotated
 
 from app.schemas.common import B64Id, Code, DisplayName, Key32, Sig64, StrictModel, Username
@@ -146,3 +146,24 @@ class PushSubscribeIn(StrictModel):
 
 class PushUnsubscribeIn(StrictModel):
     endpoint: Endpoint
+
+
+class AssistantMessage(StrictModel):
+    role: Literal["user", "assistant"]
+    content: Annotated[str, StringConstraints(min_length=1, max_length=8000)]
+
+
+class AssistantIn(StrictModel):
+    messages: Annotated[list[AssistantMessage], Field(min_length=1, max_length=60)]
+
+    @field_validator("messages")
+    @classmethod
+    def _ends_with_user(cls, value: list[AssistantMessage]) -> list[AssistantMessage]:
+        if value[-1].role != "user":
+            raise ValueError("last message must be from the user")
+        return value
+
+
+class AssistantTokenOut(BaseModel):
+    token: str
+    expires_at: int

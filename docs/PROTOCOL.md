@@ -162,3 +162,17 @@ A username is an optional, editable, unique alias for a user's code. The code st
 directory handle. Rules: 3–20 chars of `a-z 0-9 _`, stored lowercase, so uniqueness is
 case-insensitive. The client asks new users for one at onboarding and prompts existing users
 without one after unlock. Changing it frees the old name immediately.
+
+## Locked-screen assistant
+
+The locked screen (and what a wrong password shows) is a working AI chat, presented as "Claude". It
+runs before unlock, so it cannot use a session token.
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| POST | `/api/assistant/token` | – (session auth) | `{"token","expires_at"}`. Long-lived (`ASSISTANT_TOKEN_DAYS`, default 365) device token; the client stores it in plaintext IndexedDB `meta` and renews it on unlock when under 30 days remain. Signed with a key derived from `SESSION_SECRET`, so it is not a session token and vice versa. |
+| POST | `/api/assistant/chat` | `{"messages":[{"role":"user"\|"assistant","content"}]}` (1–60, last must be `user`, ≤ 8000 chars each) — `Authorization: Bearer <device token>` | `text/event-stream` of `data: {"t": text}` deltas, then `data: {"done": true}` or `data: {"error": "assistant_failed"}`. Before streaming: `401`, `422`, `429 rate_limited` (`ASSISTANT_PER_HOUR` per user), `429 assistant_busy` (provider rate limit), `502 assistant_failed`, `503 assistant_unavailable` (not configured). |
+
+The server relays to any OpenAI-compatible `/chat/completions` API (`ASSISTANT_BASE_URL`,
+`ASSISTANT_API_KEY`, `ASSISTANT_MODEL`) with a fixed system prompt and the last 20 messages. Nothing
+is stored server-side; the conversation lives only on the device.

@@ -37,12 +37,7 @@ export async function attemptUnlock(password: string): Promise<boolean> {
   if (elapsed < UNLOCK_FLOOR_MS) await sleep(UNLOCK_FLOOR_MS - elapsed);
 
   const session = useSession.getState();
-  if (!keys) {
-    // Duress/decoy behaviour: no error, just the task list.
-    session.setPendingRef(null);
-    session.setPhase('tasks');
-    return false;
-  }
+  if (!keys) return false; // stay on the lock screen, which shows "Incorrect password"
 
   session.setPhase('unlocking');
   try {

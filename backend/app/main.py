@@ -11,7 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.api.middleware import BodySizeLimitMiddleware
-from app.api.routes import auth, friends, media, push, system, users, ws
+from app.api.routes import assistant, auth, friends, media, push, system, users, ws
 from app.container import build_container
 from app.core.config import Settings, get_settings
 from app.core.errors import AppError
@@ -44,6 +44,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             await scheduler.stop()
             await container.manager.close_all()
             await container.push.drain()
+            await container.assistant.close()
             await client.close()
             log.info("api stopped")
 
@@ -73,7 +74,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             status_code=422, content={"detail": {"code": "invalid", "message": f"Invalid field: {fields}"}}
         )
 
-    for router in (system.router, auth.router, users.router, friends.router, media.router, push.router, ws.router):
+    for router in (
+        system.router,
+        auth.router,
+        users.router,
+        friends.router,
+        media.router,
+        push.router,
+        ws.router,
+        assistant.router,
+    ):
         app.include_router(router, prefix="/api")
     return app
 

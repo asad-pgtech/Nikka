@@ -39,6 +39,8 @@ export const Api = {
   deleteMe: () => api('/me', { method: 'DELETE', expect: 'none' }),
 
   /** Exact code or username. */
+  assistantToken: () => api<{ token: string; expires_at: number }>('/assistant/token', { method: 'POST' }),
+
   lookup: (query: string) => api<PublicUser>(`/users/${encodeURIComponent(query)}`),
 
   friends: () => api<{ friends: Friend[] }>('/friends'),

@@ -15,6 +15,7 @@ import {
 } from '@/domain/types';
 import { Api, type MeResponse } from '@/lib/api/endpoints';
 import { ApiError, setTokenProvider } from '@/lib/api/http';
+import { getDeviceToken, setDeviceToken } from '@/lib/storage/assistant';
 import { ChatSocket, type ServerEvent } from '@/lib/api/socket';
 import {
   authStatement,
@@ -197,9 +198,22 @@ export class ChatController {
 
   private async onReady(): Promise<void> {
     void this.refreshMe();
+    void this.refreshAssistantToken();
     await this.refreshFriends();
     this.requestSync();
     this.flushOutbox();
+  }
+
+  /** Lets the locked screen's assistant work on this device; renewed when a month from expiry. */
+  private async refreshAssistantToken(): Promise<void> {
+    try {
+      const current = await getDeviceToken();
+      if (current && current.expiresAt - Date.now() > 30 * 86_400_000) return;
+      const res = await Api.assistantToken();
+      await setDeviceToken({ token: res.token, expiresAt: res.expires_at });
+    } catch {
+      /* non-fatal: the assistant shows "unavailable" until the next unlock */
+    }
   }
 
   private async refreshMe(): Promise<void> {

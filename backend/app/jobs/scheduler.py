@@ -31,6 +31,7 @@ async def clean_push_subscriptions(c: Container) -> int:
 
 async def prune_rate_limits(c: Container) -> int:
     c.lookup_limiter.prune()
+    c.assistant.limiter.prune()
     return 0  # friend-request log expires through a Mongo TTL index
 
 

@@ -96,7 +96,7 @@ function InstallGuide({ onContinue }: { onContinue: () => void }) {
           <ol style={{ margin: 0, paddingLeft: 20 }}>
             <li>Tap the <strong>Share</strong> button in Safari.</li>
             <li>Choose <strong>Add to Home Screen</strong>.</li>
-            <li>Open <strong>Tasks</strong> from your Home Screen and continue there.</li>
+            <li>Open <strong>Claude</strong> from your Home Screen and continue there.</li>
           </ol>
           <p className="small muted" style={{ margin: 0 }}>
             Notifications and reliable storage need the Home Screen install (iOS 16.4 or later).

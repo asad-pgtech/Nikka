@@ -16,6 +16,7 @@ from app.repositories.push import PushRepository
 from app.repositories.queue import QueueRepository
 from app.repositories.users import UserRepository
 from app.services.account import AccountService
+from app.services.assistant import AssistantService
 from app.services.auth import AuthService
 from app.services.connections import ConnectionManager
 from app.services.friends import FriendService
@@ -47,6 +48,7 @@ class Container:
     media: MediaService
     account: AccountService
     lookup_limiter: SlidingWindowLimiter
+    assistant: AssistantService
 
 
 def build_container(settings: Settings, client: AsyncMongoClient) -> Container:
@@ -89,4 +91,5 @@ def build_container(settings: Settings, client: AsyncMongoClient) -> Container:
         media=media,
         account=account,
         lookup_limiter=lookup_limiter,
+        assistant=AssistantService(settings),
     )

@@ -1,8 +1,8 @@
 /**
  * IndexedDB schema. The database is named after the disguise ("tasks").
  *
- * - todos:    decoy task list, deliberately plaintext (spec F2)
- * - meta:     non-secret metadata (wrapped vault key, decoy seeded flag)
+ * - todos:    former decoy task list (kept so existing installs keep their data)
+ * - meta:     non-secret metadata (wrapped vault key, decoy flags, locked-screen assistant chat + token)
  * - kv:       encrypted singletons (identity, settings, push refs, outbox) under opaque keys
  * - contacts: encrypted contacts, keyed by HMAC(code)
  * - messages: encrypted messages, keyed by HMAC(peer|msgId), indexed by HMAC(peer)
@@ -25,7 +25,7 @@ export interface Sealed {
 
 export interface TasksDB extends DBSchema {
   todos: { key: string; value: Todo };
-  meta: { key: string; value: VaultMeta | boolean | number };
+  meta: { key: string; value: VaultMeta | boolean | number | object };
   kv: { key: string; value: Sealed };
   contacts: { key: string; value: Sealed & { id: string } };
   messages: { key: string; value: Sealed & { id: string; c: string }; indexes: { c: string } };

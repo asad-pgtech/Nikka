@@ -45,11 +45,27 @@ class Settings(BaseSettings):
     vapid_private_key: str | None = None
     vapid_subject: str = "mailto:admin@localhost"
 
+    # Decoy assistant: any OpenAI-compatible chat API (Groq, Gemini, OpenRouter, Ollama, ...)
+    assistant_base_url: str | None = None
+    assistant_api_key: str | None = None
+    assistant_model: str | None = None
+    assistant_max_tokens: int = Field(default=1024, ge=64, le=8192)
+    assistant_per_hour: int = Field(default=30, ge=1)
+    assistant_token_days: int = Field(default=365, ge=1)
+
     # Ops
     log_level: str = "INFO"
     job_interval_seconds: int = Field(default=300, ge=1)
 
-    @field_validator("vapid_public_key", "vapid_private_key", "session_secret", mode="before")
+    @field_validator(
+        "vapid_public_key",
+        "vapid_private_key",
+        "session_secret",
+        "assistant_base_url",
+        "assistant_api_key",
+        "assistant_model",
+        mode="before",
+    )
     @classmethod
     def _blank_to_none(cls, value: object) -> object:
         if isinstance(value, str) and not value.strip():
