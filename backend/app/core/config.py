@@ -49,6 +49,8 @@ class Settings(BaseSettings):
     assistant_base_url: str | None = None
     assistant_api_key: str | None = None
     assistant_model: str | None = None
+    assistant_vision_model: str | None = None  # used when a message has images; blank = no images
+    assistant_stt_model: str | None = None  # speech to text (e.g. whisper-large-v3-turbo); blank = off
     assistant_max_tokens: int = Field(default=1024, ge=64, le=8192)
     assistant_per_hour: int = Field(default=30, ge=1)
     assistant_token_days: int = Field(default=365, ge=1)
@@ -64,6 +66,8 @@ class Settings(BaseSettings):
         "assistant_base_url",
         "assistant_api_key",
         "assistant_model",
+        "assistant_vision_model",
+        "assistant_stt_model",
         mode="before",
     )
     @classmethod

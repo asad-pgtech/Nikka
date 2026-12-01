@@ -4,7 +4,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// The whole app presents as an AI assistant called "Claude" (spec F2). Nothing in the manifest mentions messaging.
+// The whole app presents as an AI assistant called "Polygon AI Bot" (spec F2). Nothing in the manifest mentions messaging.
 export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
@@ -21,15 +21,15 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
       },
       manifest: {
-        name: 'Claude',
-        short_name: 'Claude',
+        name: 'Polygon AI Bot',
+        short_name: 'Polygon AI',
         description: 'AI assistant',
         start_url: '/',
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#f6f7f9',
-        theme_color: '#f6f7f9',
+        background_color: '#ffffff',
+        theme_color: '#ffffff',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },

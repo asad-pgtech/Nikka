@@ -9,7 +9,7 @@ const SW_READY_TIMEOUT_MS = 10_000;
 
 /** Why push cannot be enabled on this device, or null if it can. */
 export function pushUnavailableReason(vapidKey: string | null): string | null {
-  if (isIOS() && !isStandalone()) return 'On iPhone, open Claude from the Home Screen icon to enable notifications.';
+  if (isIOS() && !isStandalone()) return 'On iPhone, open Polygon AI from the Home Screen icon to enable notifications.';
   if (!pushSupported())
     return isIOS()
       ? 'This iPhone does not support web notifications. Update to iOS 16.4 or later.'
@@ -47,7 +47,7 @@ export async function enablePush(ctrl: ChatController): Promise<void> {
   if (permission === 'denied') {
     throw new Error(
       isIOS()
-        ? 'Notifications are blocked. Allow them in iPhone Settings → Notifications → Claude, then try again.'
+        ? 'Notifications are blocked. Allow them in iPhone Settings → Notifications → Polygon AI, then try again.'
         : 'Notifications are blocked for this site. Allow them in the browser settings, then try again.',
     );
   }
@@ -97,6 +97,6 @@ export async function sendTestPush(): Promise<string> {
   if (res.subscriptions === 0) return 'This account has no registered devices. Enable notifications first.';
   const ok = res.statuses.filter((s) => s !== null && s >= 200 && s < 300).length;
   if (ok === res.subscriptions)
-    return `Sent. A “Claude” notification should appear within a few seconds${isIOS() ? ' (lock the phone or switch apps to see it)' : ''}.`;
+    return `Sent. A “Polygon AI Bot” notification should appear within a few seconds${isIOS() ? ' (lock the phone or switch apps to see it)' : ''}.`;
   return `Push service rejected it (status ${res.statuses.join(', ')}). Turn notifications off and on again.`;
 }

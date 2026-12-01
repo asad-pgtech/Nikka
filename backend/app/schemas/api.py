@@ -148,9 +148,21 @@ class PushUnsubscribeIn(StrictModel):
     endpoint: Endpoint
 
 
+class AssistantDoc(StrictModel):
+    name: Annotated[str, StringConstraints(min_length=1, max_length=200)]
+    text: Annotated[str, StringConstraints(max_length=60000)]
+
+
+ImageDataUrl = Annotated[
+    str, StringConstraints(max_length=2_000_000, pattern=r"^data:image/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$")
+]
+
+
 class AssistantMessage(StrictModel):
     role: Literal["user", "assistant"]
-    content: Annotated[str, StringConstraints(min_length=1, max_length=8000)]
+    content: Annotated[str, StringConstraints(max_length=8000)]
+    images: Annotated[list[ImageDataUrl], Field(max_length=4)] = []
+    docs: Annotated[list[AssistantDoc], Field(max_length=3)] = []
 
 
 class AssistantIn(StrictModel):
@@ -161,7 +173,14 @@ class AssistantIn(StrictModel):
     def _ends_with_user(cls, value: list[AssistantMessage]) -> list[AssistantMessage]:
         if value[-1].role != "user":
             raise ValueError("last message must be from the user")
+        if any(not (m.content.strip() or m.images or m.docs) for m in value):
+            raise ValueError("messages must not be empty")
         return value
+
+
+class AssistantTextOut(BaseModel):
+    text: str
+    truncated: bool = False
 
 
 class AssistantTokenOut(BaseModel):

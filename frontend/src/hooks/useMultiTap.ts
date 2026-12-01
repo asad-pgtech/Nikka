@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 
 /** Calls `onTrigger` after `count` taps, each within `gapMs` of the previous one. */
-export function useMultiTap(onTrigger: () => void, count = 5, gapMs = 600) {
+export function useMultiTap(onTrigger: () => void, count = 7, gapMs = 600) {
   const taps = useRef<number[]>([]);
   return () => {
     const now = Date.now();

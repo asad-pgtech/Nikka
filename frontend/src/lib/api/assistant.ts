@@ -2,7 +2,7 @@
 import type { AssistantMessage } from '@/lib/storage/assistant';
 import { ApiError } from './http';
 
-type Wire = Pick<AssistantMessage, 'role' | 'content'>;
+type Wire = Pick<AssistantMessage, 'role' | 'content' | 'images' | 'docs'>;
 
 /** Calls onDelta for each text chunk; resolves when the reply is complete. */
 export async function streamAssistant(
@@ -18,15 +18,7 @@ export async function streamAssistant(
     signal,
     cache: 'no-store',
   });
-  if (!res.ok || !res.body) {
-    let code = 'http_error';
-    try {
-      code = String((await res.json())?.detail?.code ?? code);
-    } catch {
-      /* non-JSON body */
-    }
-    throw new ApiError(res.status, code, code);
-  }
+  if (!res.ok || !res.body) throw await errorOf(res);
 
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = '';
@@ -46,3 +38,32 @@ export async function streamAssistant(
     }
   }
 }
+
+async function errorOf(res: Response): Promise<ApiError> {
+  let code = 'http_error';
+  try {
+    code = String((await res.json())?.detail?.code ?? code);
+  } catch {
+    /* non-JSON body */
+  }
+  return new ApiError(res.status, code, code);
+}
+
+async function postRaw(token: string, path: string, body: Blob, type: string): Promise<{ text: string; truncated: boolean }> {
+  const res = await fetch(`/api/assistant/${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': type, Authorization: `Bearer ${token}` },
+    body,
+    cache: 'no-store',
+  });
+  if (!res.ok) throw await errorOf(res);
+  return res.json();
+}
+
+/** Server-side text extraction for PDF and Word files. */
+export const extractDocument = (token: string, file: File) =>
+  postRaw(token, `extract?name=${encodeURIComponent(file.name)}`, file, 'application/octet-stream');
+
+/** Speech to text. */
+export const transcribe = async (token: string, audio: Blob, mime: string) =>
+  (await postRaw(token, 'transcribe', audio, mime)).text;

@@ -42,7 +42,7 @@ export function LockScreen() {
   };
 
   return (
-    <div className="screen">
+    <div className="screen assistant">
       <form className="center lock stack" onSubmit={submit} style={{ flex: 1, justifyContent: 'flex-start' }}>
         <div className="lock-icon">
           <Icon name="lock" size={32} />

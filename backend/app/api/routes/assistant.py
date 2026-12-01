@@ -7,13 +7,14 @@ import logging
 from collections.abc import AsyncIterator
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.api.deps import ContainerDep, CurrentUser
-from app.core.errors import unauthorized
-from app.schemas.api import AssistantIn, AssistantTokenOut
+from app.core.errors import bad_request, unauthorized
+from app.schemas.api import AssistantIn, AssistantTextOut, AssistantTokenOut
+from app.services.assistant import extract_text
 
 router = APIRouter(prefix="/assistant", tags=["assistant"])
 log = logging.getLogger(__name__)
@@ -48,7 +49,7 @@ async def issue_token(me: CurrentUser, container: ContainerDep) -> AssistantToke
 async def chat(body: AssistantIn, me: AssistantUser, container: ContainerDep) -> StreamingResponse:
     """Server-sent events: `{"t": text}` deltas, then `{"done": true}` or `{"error": code}`."""
     container.assistant.check(me)
-    deltas = container.assistant.stream([m.model_dump() for m in body.messages])
+    deltas = container.assistant.stream(body.messages)
     # Pull the first delta before responding so provider failures surface as HTTP errors.
     try:
         first: str | None = await anext(deltas)
@@ -72,3 +73,24 @@ async def chat(body: AssistantIn, me: AssistantUser, container: ContainerDep) ->
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
+
+
+@router.post("/extract", response_model=AssistantTextOut)
+async def extract(request: Request, me: AssistantUser, name: str = "file.txt") -> AssistantTextOut:
+    """Raw file body (PDF, .docx or text); `name` query param gives the file name."""
+    data = await request.body()
+    if not data:
+        raise bad_request("empty", "Empty file")
+    text, truncated = extract_text(data, name[:200])
+    return AssistantTextOut(text=text, truncated=truncated)
+
+
+@router.post("/transcribe", response_model=AssistantTextOut)
+async def transcribe(request: Request, me: AssistantUser, container: ContainerDep) -> AssistantTextOut:
+    """Raw audio body; Content-Type gives the format."""
+    container.assistant.check(me)
+    audio = await request.body()
+    if not audio:
+        raise bad_request("empty", "Empty audio")
+    mime = (request.headers.get("content-type") or "audio/webm").split(";")[0].strip()
+    return AssistantTextOut(text=await container.assistant.transcribe(audio, mime))

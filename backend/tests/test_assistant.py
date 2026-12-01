@@ -96,3 +96,25 @@ def test_chat_unavailable_when_not_configured(client: TestClient) -> None:
     auth = {"Authorization": f"Bearer {_device_token(client)}"}
     resp = client.post("/api/assistant/chat", json={"messages": [{"role": "user", "content": "hi"}]}, headers=auth)
     assert resp.status_code == 503 and resp.json()["detail"]["code"] == "assistant_unavailable"
+
+
+def test_images_use_vision_model_and_docs_are_inlined(make_client) -> None:  # type: ignore[no-untyped-def]
+    client = make_client(assistant_vision_model="vision", **CONFIG)
+    seen = _install(client, lambda _: _sse_reply("ok"))
+    auth = {"Authorization": f"Bearer {_device_token(client)}"}
+    img = "data:image/png;base64,iVBORw0KGgo="
+    body = {
+        "messages": [
+            {"role": "user", "content": "", "docs": [{"name": "a.txt", "text": "hello doc"}]},
+            {"role": "assistant", "content": "read it"},
+            {"role": "user", "content": "what is this?", "images": [img]},
+        ]
+    }
+    assert client.post("/api/assistant/chat", json=body, headers=auth).status_code == 200
+    sent = seen[0]
+    assert sent["model"] == "vision"
+    assert "[Attached file: a.txt]\nhello doc" in sent["messages"][1]["content"]
+    assert sent["messages"][3]["content"][1] == {"type": "image_url", "image_url": {"url": img}}
+
+    doc = client.post("/api/assistant/extract?name=n.txt", content=b"plain text", headers=auth)
+    assert doc.json() == {"text": "plain text", "truncated": False}

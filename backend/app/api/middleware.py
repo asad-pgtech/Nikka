@@ -8,6 +8,9 @@ import re
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 _CHUNK_PATH = re.compile(r"^/api/media/[^/]+/chunks/\d+$")
+_ASSISTANT_PATH = re.compile(r"^/api/assistant/")
+# Assistant requests carry chat history, images, documents or audio (Caddy caps bodies at 4 MB).
+ASSISTANT_BODY_LIMIT = 4 * 1024 * 1024
 
 
 class _TooLarge(Exception):
@@ -24,7 +27,13 @@ class BodySizeLimitMiddleware:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
-        limit = self.chunk_limit if _CHUNK_PATH.match(scope["path"]) else self.default_limit
+        path = scope["path"]
+        if _CHUNK_PATH.match(path):
+            limit = self.chunk_limit
+        elif _ASSISTANT_PATH.match(path):
+            limit = ASSISTANT_BODY_LIMIT
+        else:
+            limit = self.default_limit
         for name, value in scope.get("headers", []):
             if name == b"content-length":
                 try:

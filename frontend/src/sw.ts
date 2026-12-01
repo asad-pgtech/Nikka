@@ -16,7 +16,7 @@ cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
 registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html'), { denylist: [/^\/api\//] }));
 
-const TITLE = 'Claude';
+const TITLE = 'Polygon AI Bot';
 const BODY = 'You have a new message.';
 const REF_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
@@ -33,7 +33,7 @@ self.addEventListener('push', (event) => {
       body: BODY,
       tag: 'assistant',
       icon: '/icons/icon-192.png',
-      badge: '/icons/icon-192.png',
+      badge: '/icons/favicon-64.png',
       data: { ref },
       // `renotify` re-alerts even though the tag collapses the previous notification.
       ...({ renotify: true } as NotificationOptions),
