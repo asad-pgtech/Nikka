@@ -1,12 +1,12 @@
 /**
  * The decoy (spec F2): a working Presencia employee app (attendance, leave and holiday calendars)
- * talking to the real Presencia API through our relay. Long-pressing the "Presencia" title opens
- * the lock screen; this is also exactly what a wrong password shows.
+ * talking to the real Presencia API through our relay. Seven taps on the "Presencia" title
+ * (the last one after a 2-second pause) open the superadmin lock screen.
  */
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Icon } from '@/components/Icon';
 import { Spinner } from '@/components/ui';
-import { useLongPress } from '@/hooks/useLongPress';
+import { useSecretTap } from '@/hooks/useSecretTap';
 import { loadSession, login, logout, PresenciaError, SignedOutError } from '@/lib/api/presencia';
 import { useSession } from '@/state/session';
 import { AttendanceScreen } from './AttendanceScreen';
@@ -49,14 +49,14 @@ export function PresenciaApp() {
   );
 }
 
-/** Header with the hidden unlock gesture (long-press the title). */
+/** Header with the hidden unlock gesture (7 taps on the title, pausing 2s before the last). */
 export function BrandBar({ right }: { right?: ReactNode }) {
   const setPhase = useSession((s) => s.setPhase);
-  const longPress = useLongPress(() => setPhase('lock'));
+  const onTitleTap = useSecretTap(useCallback(() => setPhase('lock'), [setPhase]));
   return (
     <header className="topbar pz-brand">
       <img src="/icons/icon-192.png" alt="" width={30} height={30} />
-      <h1 {...longPress}>Presencia</h1>
+      <h1 onClick={onTitleTap}>Presencia</h1>
       {right}
     </header>
   );

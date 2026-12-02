@@ -38,9 +38,7 @@ export async function attemptUnlock(password: string): Promise<boolean> {
 
   const session = useSession.getState();
   if (!keys) {
-    // Duress/decoy behaviour: no error, just the Presencia screen.
-    session.setPendingRef(null);
-    session.setPhase('presencia');
+    // Stay on the lock screen; it shows "Incorrect Password".
     return false;
   }
 
