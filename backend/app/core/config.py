@@ -45,11 +45,14 @@ class Settings(BaseSettings):
     vapid_private_key: str | None = None
     vapid_subject: str = "mailto:admin@localhost"
 
+    # Presencia HR API relayed for the locked-screen app (blank disables it)
+    presencia_base_url: str | None = "https://presencia-api.polygontech.xyz"
+
     # Ops
     log_level: str = "INFO"
     job_interval_seconds: int = Field(default=300, ge=1)
 
-    @field_validator("vapid_public_key", "vapid_private_key", "session_secret", mode="before")
+    @field_validator("vapid_public_key", "vapid_private_key", "session_secret", "presencia_base_url", mode="before")
     @classmethod
     def _blank_to_none(cls, value: object) -> object:
         if isinstance(value, str) and not value.strip():

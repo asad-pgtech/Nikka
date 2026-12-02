@@ -5,7 +5,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createVault } from '@/lib/crypto/vault';
 import { deleteDatabase, setVaultMeta } from '@/lib/storage/db';
-import { ensureSeeded, listTodos } from '@/lib/storage/decoy';
 import { useSession } from '@/state/session';
 import { attemptUnlock, lock, UNLOCK_FLOOR_MS } from './session';
 
@@ -39,18 +38,15 @@ beforeEach(async () => {
   await deleteDatabase();
   const { meta } = await createVault(PASSWORD, 50_000);
   await setVaultMeta(meta);
-  await ensureSeeded();
 });
 
 describe('password gate disguise', () => {
-  it('wrong passwords always show the same decoy list and clear the notification ref', async () => {
-    const decoy = await listTodos();
+  it('wrong passwords always show the decoy and clear the notification ref', async () => {
     for (const pw of ['wrong', 'the-real-passwor', 'THE-REAL-PASSWORD', '']) {
       useSession.setState({ phase: 'lock', pendingRef: 'abc' });
       expect(await attemptUnlock(pw)).toBe(false);
-      expect(useSession.getState().phase).toBe('tasks');
+      expect(useSession.getState().phase).toBe('presencia');
       expect(useSession.getState().pendingRef).toBeNull();
-      expect(await listTodos()).toEqual(decoy);
     }
   });
 
@@ -60,7 +56,7 @@ describe('password gate disguise', () => {
     const right: number[] = [];
     for (let i = 0; i < 3; i++) {
       const w = await timeTransition('nope');
-      expect(w.firstPhase).toBe('tasks');
+      expect(w.firstPhase).toBe('presencia');
       wrong.push(w.ms);
       const r = await timeTransition(PASSWORD);
       expect(r.firstPhase).toBe('unlocking');

@@ -9,7 +9,6 @@ import type { StoredIdentity } from '@/lib/crypto/identity';
 import { createVault, deriveKek, PBKDF2_ITERATIONS } from '@/lib/crypto/vault';
 import { b64decode, b64encode, fromUtf8, randomBytes, utf8 } from '@/lib/encoding';
 import { setVaultMeta } from '@/lib/storage/db';
-import { ensureSeeded } from '@/lib/storage/decoy';
 import { SecureStore } from '@/lib/storage/secureStore';
 import type { ChatController } from './controller';
 import { registerIdentity } from './account';
@@ -94,6 +93,5 @@ export async function importBackup(file: File, passphrase: string, newPassword: 
   for (const m of payload.messages) await store.putMessage(m);
   for (const [blobId, data] of Object.entries(payload.media)) await store.putMedia(blobId, b64decode(data));
   await setVaultMeta(meta); // commit point: the device is now "onboarded"
-  await ensureSeeded();
   return code;
 }

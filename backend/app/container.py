@@ -22,6 +22,7 @@ from app.services.friends import FriendService
 from app.services.media import MediaService
 from app.services.messaging import MessagingService
 from app.services.presence import PresenceService
+from app.services.presencia import PresenciaProxy
 from app.services.push import PushService
 from app.services.rate_limit import SlidingWindowLimiter
 from app.services.users import UserService
@@ -47,6 +48,7 @@ class Container:
     media: MediaService
     account: AccountService
     lookup_limiter: SlidingWindowLimiter
+    presencia: PresenciaProxy
 
 
 def build_container(settings: Settings, client: AsyncMongoClient) -> Container:
@@ -89,4 +91,5 @@ def build_container(settings: Settings, client: AsyncMongoClient) -> Container:
         media=media,
         account=account,
         lookup_limiter=lookup_limiter,
+        presencia=PresenciaProxy(settings.presencia_base_url),
     )

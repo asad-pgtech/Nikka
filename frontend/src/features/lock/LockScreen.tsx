@@ -1,5 +1,5 @@
 /**
- * Looks like an ordinary app lock for a to-do app. A wrong password silently shows the task list
+ * Looks like an ordinary app lock. A wrong password silently returns to the Presencia screen
  * (spec F2): no error, shake, toast or retry hint.
  */
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -29,7 +29,7 @@ export function LockScreen() {
 
   const cancel = () => {
     setPendingRef(null);
-    setPhase('tasks');
+    setPhase('presencia');
   };
 
   return (
@@ -38,7 +38,7 @@ export function LockScreen() {
         <div className="lock-icon">
           <Icon name="lock" size={32} />
         </div>
-        <h2 style={{ margin: 0 }}>Tasks is locked</h2>
+        <h2 style={{ margin: 0 }}>Presencia is locked</h2>
         <p className="muted small" style={{ margin: 0 }}>
           Enter your passcode to continue
         </p>

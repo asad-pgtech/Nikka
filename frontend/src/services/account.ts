@@ -11,7 +11,6 @@ import {
 } from '@/lib/crypto/identity';
 import { createVault } from '@/lib/crypto/vault';
 import { deleteDatabase, setVaultMeta } from '@/lib/storage/db';
-import { ensureSeeded } from '@/lib/storage/decoy';
 import { SecureStore } from '@/lib/storage/secureStore';
 import { requestPersistentStorage } from '@/lib/platform';
 import { DEFAULT_SETTINGS } from '@/state/chat';
@@ -50,7 +49,6 @@ export async function createAccount(displayName: string, username: string, passw
   await store.setKv('identity', stored);
   await store.setKv('settings', { ...DEFAULT_SETTINGS, autoLockSeconds: config.autolock_default_seconds });
   await setVaultMeta(meta); // commit point
-  await ensureSeeded();
   await requestPersistentStorage();
   return code;
 }

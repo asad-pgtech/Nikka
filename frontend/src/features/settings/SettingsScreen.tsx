@@ -1,4 +1,5 @@
 /** Settings (spec F11) and encrypted backup (F12). */
+import { LockButton } from '@/features/lock/LockButton';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import QRCode from 'qrcode';
 import { Avatar, Sheet, Toggle } from '@/components/ui';
@@ -9,7 +10,7 @@ import { UsernameForm } from './UsernameForm';
 import { isIOS, isStandalone } from '@/lib/platform';
 import { exportBackup } from '@/services/backup';
 import { disablePush, enablePush, pushUnavailableReason, sendTestPush } from '@/services/push';
-import { changePassword, getController, lock, wipeAll } from '@/services/session';
+import { changePassword, getController, wipeAll } from '@/services/session';
 import { useChat } from '@/state/chat';
 
 const AUTOLOCK_OPTIONS = [
@@ -51,9 +52,7 @@ export function SettingsScreen() {
     <>
       <header className="topbar">
         <h1>Settings</h1>
-        <button className="btn small secondary" onClick={lock}>
-          Lock
-        </button>
+        <LockButton />
       </header>
       <div className="scroll">
         <div className="content">
@@ -327,7 +326,7 @@ function BackupPanel({ onClose }: { onClose: () => void }) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `tasks-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `presencia-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
       onClose();
@@ -407,7 +406,7 @@ function NotificationsRow() {
       <div className="row">
         <div className="grow">
           Notifications
-          <div className="tiny muted">Shown as “You have a task pending.”</div>
+          <div className="tiny muted">Shown as a lunch, check-in or check-out reminder.</div>
         </div>
         <span className="small muted">{enabled ? 'On' : 'Off'}</span>
       </div>

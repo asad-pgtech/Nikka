@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { LockButton } from '@/features/lock/LockButton';
 import { Icon } from '@/components/Icon';
 import { Avatar, Sheet, TopBar } from '@/components/ui';
 import { cleanNickname, contactName, NICKNAME_MAX, QUICK_REACTIONS, type ChatMessage } from '@/domain/types';
@@ -70,6 +71,7 @@ export function Conversation({ peer }: { peer: string }) {
             </div>
           </button>
         }
+        right={<LockButton compact />}
       />
       <div className="messages" ref={listRef} role="log" aria-live="polite">
         {messages === undefined && <p className="muted center">Loading…</p>}

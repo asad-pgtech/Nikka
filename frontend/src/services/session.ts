@@ -38,9 +38,9 @@ export async function attemptUnlock(password: string): Promise<boolean> {
 
   const session = useSession.getState();
   if (!keys) {
-    // Duress/decoy behaviour: no error, just the task list.
+    // Duress/decoy behaviour: no error, just the Presencia screen.
     session.setPendingRef(null);
-    session.setPhase('tasks');
+    session.setPhase('presencia');
     return false;
   }
 
@@ -71,7 +71,7 @@ export function lock(): void {
   useChat.getState().reset();
   const session = useSession.getState();
   session.setPendingRef(null);
-  if (session.phase !== 'onboarding' && session.phase !== 'boot') session.setPhase('tasks');
+  if (session.phase !== 'onboarding' && session.phase !== 'boot') session.setPhase('presencia');
 }
 
 export async function changePassword(current: string, next: string): Promise<boolean> {
