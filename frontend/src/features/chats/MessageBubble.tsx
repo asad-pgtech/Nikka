@@ -1,11 +1,13 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
+import { emojiOnly } from '@/domain/emojiEffects';
 import { shownReactions, type ChatMessage } from '@/domain/types';
 import { useLongPress } from '@/hooks/useLongPress';
 import { useSwipeReply } from '@/hooks/useSwipeReply';
 import { downloadMedia, mediaUrl } from '@/services/media';
 import { getController } from '@/services/session';
 import { useChat } from '@/state/chat';
+import { BigEmoji } from './BigEmoji';
 import { formatBytes, formatDuration, formatTime } from './format';
 
 interface Props {
@@ -33,6 +35,7 @@ export const MessageBubble = memo(function MessageBubble({ msg, replied, onActio
     onProgress,
   );
   const reactions = msg.deleted ? [] : shownReactions(msg);
+  const big = msg.kind === 'text' && !msg.deleted && !replied ? emojiOnly(msg.body) : null;
   if (msg.kind === 'notice') {
     return (
       <div className="notice" role="note">
@@ -41,14 +44,14 @@ export const MessageBubble = memo(function MessageBubble({ msg, replied, onActio
     );
   }
   return (
-    <div className={`msg-row ${msg.dir}`} {...swipe.handlers}>
+    <div className={`msg-row ${msg.dir}`} data-id={msg.id} {...swipe.handlers}>
       {onReply && !msg.deleted && (
         <span className="swipe-hint" ref={hintRef} aria-hidden="true">
           <Icon name="reply" size={18} />
         </span>
       )}
       <div
-        className={`bubble${msg.deleted ? ' deleted' : ''}${reactions.length ? ' has-reactions' : ''}`}
+        className={`bubble${msg.deleted ? ' deleted' : ''}${big ? ' jumbo' : ''}${reactions.length ? ' has-reactions' : ''}`}
         ref={swipe.ref}
         {...longPress}
       >
@@ -60,7 +63,7 @@ export const MessageBubble = memo(function MessageBubble({ msg, replied, onActio
         ) : (
           <>
             {msg.media && <MediaContent msg={msg} />}
-            {msg.kind === 'text' && msg.body}
+            {big ? <BigEmoji items={big} /> : msg.kind === 'text' && msg.body}
             {msg.caption && <div>{msg.caption}</div>}
           </>
         )}

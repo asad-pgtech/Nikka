@@ -179,6 +179,13 @@ button.list-item:active { background: var(--surface-2); }
 .reaction-picker button { flex: 1; font-size: 1.6rem; line-height: 1; padding: 8px 0; border: none; border-radius: 12px; background: none; cursor: pointer; }
 .reaction-picker button.selected { background: var(--border); }
 .bubble .meta { font-size: 0.7rem; opacity: 0.75; display: flex; gap: 4px; justify-content: flex-end; align-items: center; margin-top: 2px; }
+.msg-row .bubble.jumbo { background: transparent; box-shadow: none; padding: 0 0 2px; color: var(--text); }
+.bubble.jumbo .meta { align-self: flex-end; width: fit-content; margin-left: auto; background: rgba(0, 0, 0, 0.35); color: #fff; opacity: 1; border-radius: 10px; padding: 0 6px; }
+.big-emoji { display: flex; gap: 4px; line-height: 1; }
+.big-emoji-glyph { display: inline-flex; align-items: center; justify-content: center; }
+.big-emoji-anim { display: block; width: 100%; height: 100%; }
+.big-emoji-anim[hidden] { display: none; }
+.big-emoji-anim svg { width: 100% !important; height: 100% !important; }
 .bubble .reply { border-left: 3px solid currentColor; padding: 2px 8px; margin-bottom: 4px; font-size: 0.85rem; opacity: 0.8; border-radius: 4px; background: rgb(0 0 0 / 6%); }
 .bubble img.media, .bubble video.media { display: block; max-width: 100%; max-height: 320px; border-radius: 12px; margin: -2px -6px 4px; width: calc(100% + 12px); object-fit: cover; background: rgb(0 0 0 / 10%); }
 .bubble audio { width: 240px; max-width: 100%; }
