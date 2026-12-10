@@ -38,7 +38,7 @@ export function BigEmoji({ items }: { items: string[] }) {
   );
 }
 
-function Glyph({ emoji, size }: { emoji: string; size: number }) {
+export function Glyph({ emoji, size }: { emoji: string; size: number }) {
   const outer = useRef<HTMLSpanElement>(null);
   const box = useRef<HTMLSpanElement>(null);
   const [animated, setAnimated] = useState(false);

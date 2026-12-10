@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { animatedSrc, emojiKey, emojiOnly } from './emojiEffects';
+import { animatedSrc, effectFor, emojiKey, emojiOnly } from './emojiEffects';
 
 describe('emojiOnly', () => {
   it('returns graphemes for 1–3 emoji, ignoring whitespace', () => {
@@ -20,6 +20,30 @@ describe('emojiOnly', () => {
     expect(emojiOnly('#')).toBeNull();
     expect(emojiOnly('')).toBeNull();
     expect(emojiOnly(undefined)).toBeNull();
+  });
+});
+
+describe('effectFor', () => {
+  it('gives specials and tongue-out faces their own effect', () => {
+    expect(effectFor('👅')).toBe('tongue');
+    expect(effectFor('😜')).toBe('tongue');
+    expect(effectFor('💦')).toBe('splash');
+    expect(effectFor('🥑')).toBe('avocado');
+    expect(effectFor('🦁')).toBe('roar');
+  });
+
+  it('picks a mood effect, and sparkles for every other emoji', () => {
+    expect(effectFor('❤️')).toBe('love');
+    expect(effectFor('❤')).toBe('love');
+    expect(effectFor('❤️‍🔥')).toBe('fire');
+    expect(effectFor('😭')).toBe('sad');
+    expect(effectFor('😡')).toBe('angry');
+    expect(effectFor('😂')).toBe('laugh');
+    expect(effectFor('🎉')).toBe('party');
+    expect(effectFor('😱')).toBe('wow');
+    expect(effectFor('🥶')).toBe('cold');
+    expect(effectFor('😴')).toBe('sleepy');
+    expect(effectFor('🐸')).toBe('sparkle');
   });
 });
 

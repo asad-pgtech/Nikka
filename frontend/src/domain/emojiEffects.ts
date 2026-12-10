@@ -40,6 +40,48 @@ export function emojiKey(emoji: string): string {
     .join('_');
 }
 
+
+export type EffectKind =
+  | 'tongue'
+  | 'splash'
+  | 'avocado'
+  | 'roar'
+  | 'love'
+  | 'fire'
+  | 'sad'
+  | 'angry'
+  | 'laugh'
+  | 'party'
+  | 'wow'
+  | 'cold'
+  | 'sleepy'
+  | 'sparkle';
+
+const GROUPS: [EffectKind, string][] = [
+  ['tongue', '👅 😛 😜 😝 🤪 😋 🤤'],
+  ['splash', '💦 💧 🌊 ☔ 🌧️'],
+  ['avocado', '🥑'],
+  ['roar', '🦁 🐯 🐅 🦖 🐉 👹 📢 📣 🗣️'],
+  ['fire', '🔥 ❤️‍🔥 🌶️ 🥵 🌋 ☄️'],
+  ['love', '❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 🩷 🩵 🩶 💕 💞 💓 💗 💖 💘 💝 💟 ❣️ ❤️‍🩹 😍 🥰 😘 😚 😙 😻 💋 💌 🌹 🫶'],
+  ['sad', '😢 😭 💔 😞 🥺 😔 😟 😿 ☹️ 🙁 😥 😓 🥲 😩 😫'],
+  ['angry', '😡 🤬 😤 💢 😠 👿 👊'],
+  ['laugh', '😂 🤣 😆 😹 😅'],
+  ['party', '🎉 🥳 🎊 🎂 🎁 🍾 🎈 🪅 🎆 🎇 🙌 👏 🏆 🥂'],
+  ['wow', '😮 😱 😲 🤯 😳 😯 💥 ⚡ 🙀 😨 😰'],
+  ['cold', '🥶 ❄️ ☃️ ⛄ 🌨️'],
+  ['sleepy', '😴 💤 🥱 😪'],
+];
+
+const EFFECTS = new Map<string, EffectKind>(
+  GROUPS.flatMap(([kind, list]) => list.split(' ').map((e) => [emojiKey(e), kind] as const)),
+);
+
+/** The screen effect an emoji plays: its own special or mood effect, else sparkles. */
+export function effectFor(emoji: string): EffectKind {
+  return EFFECTS.get(emojiKey(emoji)) ?? 'sparkle';
+}
+
 /** Emoji with a Lottie file in `public/emoji/` (all of Noto Emoji Animation). */
 export const ANIMATED: ReadonlySet<string> = new Set(ANIMATED_KEYS.split(' '));
 

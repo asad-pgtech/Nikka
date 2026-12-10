@@ -1,0 +1,154 @@
+/* One-shot emoji effects (EmojiEffects.tsx). Nothing here runs when the user prefers reduced motion. */
+.fx-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 40; }
+.fx-layer > * { position: absolute; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* --- particles bursting out of the emoji (hearts, embers, confetti, stars, steam, z) --- */
+  .fx-burst {
+    width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); opacity: 0;
+    fill: var(--c); animation: fx-burst var(--dur) var(--delay) cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+  }
+  @keyframes fx-burst {
+    0% { transform: translate(0, 0) scale(0.3) rotate(0); opacity: 0; }
+    10% { opacity: 1; }
+    55% { transform: translate(var(--dx), var(--dy)) scale(1) rotate(calc(var(--rot) * 0.5)); opacity: 1; }
+    100% { transform: translate(calc(var(--dx) * 1.15), calc(var(--dy) + var(--fall))) scale(0.8) rotate(var(--rot)); opacity: 0; }
+  }
+  .fx-heart { filter: drop-shadow(0 2px 4px rgba(233, 30, 99, 0.45)); }
+  .fx-star { filter: drop-shadow(0 0 4px rgba(255, 235, 59, 0.9)); }
+  .fx-ember { border-radius: 50%; background: var(--c); box-shadow: 0 0 8px 2px var(--c); }
+  .fx-confetti { height: calc(var(--s) * 1.6); border-radius: 2px; background: var(--c); }
+  .fx-steam { border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, 0.9), rgba(200, 200, 200, 0.2) 70%); }
+  .fx-z { width: auto; height: auto; font: 800 var(--s) / 1 system-ui, sans-serif; color: #b39ddb; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
+
+  /* --- full-screen washes --- */
+  .fx-vignette { inset: 0; opacity: 0; box-shadow: inset 0 0 18vmin 4vmin var(--c); animation: fx-wash 2.2s ease-in-out forwards; }
+  .fx-vignette.fast { animation-duration: 1.2s; }
+  .fx-vignette.slow { animation-duration: 3.2s; }
+  @keyframes fx-wash { 0% { opacity: 0; } 25%, 65% { opacity: 1; } 100% { opacity: 0; } }
+  .fx-glow {
+    left: 0; right: 0; bottom: 0; height: 45vh; opacity: 0;
+    background: linear-gradient(to top, rgba(255, 87, 34, 0.55), rgba(255, 152, 0, 0.25) 45%, transparent);
+    animation: fx-glow 2.3s ease-in-out forwards;
+  }
+  @keyframes fx-glow { 0% { opacity: 0; } 20% { opacity: 1; } 35% { opacity: 0.7; } 50% { opacity: 1; } 65% { opacity: 0.75; } 100% { opacity: 0; } }
+
+  /* --- rain (sad) and snow (cold) --- */
+  .fx-streak {
+    left: var(--x); top: -12vh; width: 2px; height: 9vh; opacity: 0;
+    background: linear-gradient(to bottom, transparent, rgba(120, 180, 255, 0.85));
+    animation: fx-fall var(--dur) var(--delay) linear forwards;
+  }
+  @keyframes fx-fall { 0% { transform: translateY(0); opacity: 0.9; } 100% { transform: translateY(125vh); opacity: 0.6; } }
+  .fx-snow {
+    left: var(--x); top: -12px; width: var(--s); height: var(--s); border-radius: 50%; opacity: 0;
+    background: #fff; box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+    animation: fx-snow var(--dur) var(--delay) linear forwards;
+  }
+  @keyframes fx-snow {
+    0% { transform: translate(0, 0); opacity: 0; }
+    10% { opacity: 1; }
+    50% { transform: translate(var(--dx), 55vh); }
+    100% { transform: translate(0, 110vh); opacity: 0.7; }
+  }
+
+  /* --- chat view motion --- */
+  .messages.fx-shake { animation: fx-shake 0.4s 0.25s ease-in-out; }
+  .messages.fx-shake-hard { animation: fx-shake-hard 0.3s 0.3s ease-in-out 2; }
+  .messages.fx-wiggle { animation: fx-wiggle 0.6s ease-in-out 2; transform-origin: 50% 100%; }
+  @keyframes fx-shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+  @keyframes fx-shake-hard { 0%, 100% { transform: none; } 25% { transform: translate(-12px, 4px); } 50% { transform: translate(12px, -4px); } 75% { transform: translate(-7px, 2px); } }
+  @keyframes fx-wiggle { 0%, 100% { transform: none; } 16%, 50%, 84% { transform: rotate(-1.5deg); } 33%, 67% { transform: rotate(1.5deg); } }
+
+  /* --- water drops: tongue spray, splash gush, tears --- */
+  .fx-drop {
+    width: 8px; height: 11px; margin: -6px 0 0 -4px; opacity: 0;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: radial-gradient(circle at 35% 30%, #fff 0 12%, #9fdcff 30%, #3ba7f0 100%);
+    animation: fx-fling 0.8s var(--delay) cubic-bezier(0.3, 0.6, 0.6, 1) forwards;
+  }
+  .fx-drop.big { width: 11px; height: 15px; margin: -8px 0 0 -6px; animation-duration: 1.1s; }
+  @keyframes fx-fling {
+    0% { transform: translate(0, 0) scale(0.6); opacity: 1; }
+    35% { transform: translate(var(--dx), calc(var(--up) * -1)) scale(1); opacity: 1; }
+    100% { transform: translate(calc(var(--dx) * 1.5), 210px) scale(0.9); opacity: 0; }
+  }
+
+  /* --- big emoji motion (the Lottie keeps playing inside) --- */
+  .big-emoji-glyph.fx-lick { animation: fx-lick 1.2s ease-in-out; transform-origin: 50% 20%; }
+  @keyframes fx-lick {
+    0%, 100% { transform: none; }
+    6%, 31%, 56%, 81% { transform: translateX(-7px) rotate(-6deg) scaleY(1.1); }
+    19%, 44%, 69%, 94% { transform: translateX(7px) rotate(6deg) scaleY(1.1); }
+  }
+  .big-emoji-glyph.fx-gush { animation: fx-gush 0.4s ease-in-out 3; }
+  @keyframes fx-gush { 0%, 100% { transform: scale(1); } 35% { transform: scale(0.9); } 65% { transform: scale(1.08); } }
+  .big-emoji-glyph.fx-roar { animation: fx-roar 1.2s ease-out; }
+  @keyframes fx-roar { 0%, 100% { transform: scale(1); } 15% { transform: scale(0.9); } 27% { transform: scale(1.3); } 45% { transform: scale(1.18); } }
+  .big-emoji-glyph.fx-beat { animation: fx-beat 0.55s ease-in-out 3; }
+  @keyframes fx-beat { 0%, 100% { transform: scale(1); } 20% { transform: scale(1.22); } 40% { transform: scale(0.98); } 60% { transform: scale(1.12); } }
+  .big-emoji-glyph.fx-pop { animation: fx-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  @keyframes fx-pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+  .big-emoji-glyph.fx-bounce { animation: fx-bounce 0.45s ease-in-out 3; }
+  @keyframes fx-bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px) rotate(-4deg); } }
+  .big-emoji-glyph.fx-shiver { animation: fx-shiver 0.12s linear 8; }
+  @keyframes fx-shiver { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+  .big-emoji-glyph.fx-droop { animation: fx-droop 2s ease-in-out; }
+  @keyframes fx-droop { 0%, 100% { transform: none; } 30%, 70% { transform: translateY(6px) scale(0.94); } }
+  .big-emoji-glyph.fx-sway { animation: fx-sway 1.4s ease-in-out 2; transform-origin: 50% 100%; }
+  @keyframes fx-sway { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-10deg); } }
+  .big-emoji-glyph.fx-hide { visibility: hidden; }
+
+  /* --- roar sound waves "((  ))" and wow shock rings --- */
+  .fx-arc {
+    width: 40px; height: 40px; margin: -20px 0 0 -20px; opacity: 0; border-radius: 50%;
+    border: 3px solid transparent; border-left-color: #f59e0b; border-right-color: #f59e0b;
+    animation: fx-arc 0.8s ease-out forwards;
+  }
+  @keyframes fx-arc { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(4); opacity: 0; } }
+  .fx-ring {
+    width: 60px; height: 60px; margin: -30px 0 0 -30px; opacity: 0; border-radius: 50%;
+    border: 3px solid rgba(255, 245, 157, 0.9); animation: fx-ring 0.9s ease-out forwards;
+  }
+  @keyframes fx-ring { 0% { transform: scale(0.8); opacity: 1; } 100% { transform: scale(6); opacity: 0; } }
+
+  /* --- avocado split --- */
+  .fx-half { display: flex; align-items: center; justify-content: center; line-height: 1; transform: translate(-50%, -50%); animation: 1.6s ease-in-out forwards; }
+  .fx-half.left { clip-path: inset(0 50% 0 0); animation-name: fx-half-left; }
+  .fx-half.right { clip-path: inset(0 0 0 50%); animation-name: fx-half-right; }
+  @keyframes fx-half-left {
+    0%, 100% { transform: translate(-50%, -50%); }
+    8% { transform: translate(-50%, -50%) rotate(-8deg); }
+    16% { transform: translate(-50%, -50%) rotate(8deg); }
+    22% { transform: translate(-50%, -50%); }
+    35%, 82% { transform: translate(calc(-50% - 12px), -50%) rotate(-18deg); }
+    90% { transform: translate(calc(-50% + 1px), -50%); }
+  }
+  @keyframes fx-half-right {
+    0%, 100% { transform: translate(-50%, -50%); }
+    8% { transform: translate(-50%, -50%) rotate(-8deg); }
+    16% { transform: translate(-50%, -50%) rotate(8deg); }
+    22% { transform: translate(-50%, -50%); }
+    35%, 82% { transform: translate(calc(-50% + 12px), -50%) rotate(18deg); }
+    90% { transform: translate(calc(-50% - 1px), -50%); }
+  }
+  .fx-pit {
+    border-radius: 50%; opacity: 0; transform: translate(-50%, -50%);
+    background: radial-gradient(circle at 35% 30%, #c08a5a, #7a4a26 60%, #4b2c14);
+    animation: fx-pit 1.6s forwards;
+  }
+  @keyframes fx-pit {
+    0%, 30% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+    38% { transform: translate(-50%, calc(-50% - 60px)) scale(1); opacity: 1; animation-timing-function: ease-in; }
+    50% { transform: translate(-50%, calc(-50% + 40px)); animation-timing-function: ease-out; }
+    58% { transform: translate(-50%, calc(-50% + 15px)); animation-timing-function: ease-in; }
+    66% { transform: translate(-50%, calc(-50% + 40px)); animation-timing-function: ease-out; }
+    71% { transform: translate(-50%, calc(-50% + 32px)); animation-timing-function: ease-in; }
+    76% { transform: translate(-50%, calc(-50% + 40px)) rotate(0); opacity: 1; }
+    100% { transform: translate(calc(-50% + 120px), calc(-50% + 40px)) rotate(360deg); opacity: 0; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-layer { display: none; }
+}

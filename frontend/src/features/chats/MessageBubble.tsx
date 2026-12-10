@@ -44,7 +44,7 @@ export const MessageBubble = memo(function MessageBubble({ msg, replied, onActio
     );
   }
   return (
-    <div className={`msg-row ${msg.dir}`} {...swipe.handlers}>
+    <div className={`msg-row ${msg.dir}`} data-id={msg.id} {...swipe.handlers}>
       {onReply && !msg.deleted && (
         <span className="swipe-hint" ref={hintRef} aria-hidden="true">
           <Icon name="reply" size={18} />
