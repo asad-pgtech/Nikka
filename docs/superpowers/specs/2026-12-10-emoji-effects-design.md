@@ -11,7 +11,7 @@ animation is original or freely licensed — no Telegram assets.
 ## Goals
 
 - Emoji-only text message (1–3 emoji, nothing else) renders large, without a bubble background.
-- For a curated set of ~50 common emoji, the large emoji is an animated Noto WebP.
+- For a curated set of ~50 common emoji, the large emoji is an animated Noto Lottie (plays 3×, only while on screen).
 - When an emoji-only message appears in the open conversation (sent by me, or received live), a
   screen effect plays once, chosen by mood:
   - **happy / love** (default, also for unlisted emoji): copies rise from the bottom, bouncy.
@@ -41,7 +41,8 @@ animation is original or freely licensed — no Telegram assets.
 
 - No copied Telegram files or look-alike frame-by-frame recreations.
 - No requests to third-party hosts at runtime (app runs on LAN/VPN; privacy).
-- No heavy dependency (Lottie, framer-motion, canvas engine).
+- No heavy dependency (framer-motion, canvas engine). Exception, decided 2026-12-10: `lottie-web` light build
+  (~48 KB gz, no `eval`) — Noto WebP was ~200 KB per emoji, Lottie ~3 KB.
 - Must not block input or scrolling; effects are `pointer-events: none` and short.
 
 ## Constraints
@@ -49,7 +50,7 @@ animation is original or freely licensed — no Telegram assets.
 - PWA disguised as "Presencia"; nothing in the manifest or notifications changes.
 - `prefers-reduced-motion: reduce` → no screen effects and static big emoji.
 - Noto Animated Emoji is CC BY 4.0 → credit line in Settings (inside the unlocked app only).
-- WebP assets must not bloat the precache: excluded from `globPatterns`, cached on first use.
+- Emoji assets must not bloat the precache: excluded from `globPatterns`, cached on first use.
 
 ## Approaches
 
@@ -58,8 +59,8 @@ animation is original or freely licensed — no Telegram assets.
 2. Canvas particle engine — smoother for hundreds of particles; overkill for ~15 elements.
 3. Lottie / framer-motion — richer, but 150–250 KB extra and a heavier offline cache.
 
-Animated in-chat emoji: Noto animated **WebP** via plain `<img>` (no player), self-hosted under
-`public/emoji/`, rather than Lottie or loading from Google's CDN.
+Animated in-chat emoji: Noto **Lottie JSON** played by `lottie-web` light (SVG renderer), self-hosted
+under `public/emoji/`. WebP was tried first and dropped for size. Never loaded from Google's CDN.
 
 ## Decided how
 
@@ -68,7 +69,7 @@ Animated in-chat emoji: Noto animated **WebP** via plain `<img>` (no player), se
 - Trigger: `Conversation` remembers message ids present at mount; a newly appended, non-deleted
   emoji-only text message (either direction) fires its effect once.
 - Mood/special lookup table in `src/domain/emojiEffects.ts`; unknown emoji → default rise.
-- WebP files fetched once by a script into `frontend/public/emoji/<codepoint>.webp` and committed;
+- Lottie files fetched once by a script into `frontend/public/emoji/<key>.json` and committed;
   service worker serves `/emoji/*` cache-first.
 
 ## Left to the builder

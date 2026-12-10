@@ -157,6 +157,7 @@ export function SettingsScreen() {
               Wipe all data on this device
             </button>
           </div>
+          <p className="tiny muted center">Animated emoji: Noto Emoji Animation by Google, CC BY 4.0.</p>
         </div>
       </div>
 

@@ -47,8 +47,8 @@ describe('assets', () => {
     expect(emojiKey('👍🏽')).toBe('1f44d_1f3fd');
   });
 
-  it('serves animated WebP only for the curated set', () => {
-    expect(animatedSrc('❤️')).toBe('/emoji/2764.webp');
+  it('serves animated Lottie only for the curated set', () => {
+    expect(animatedSrc('❤️')).toBe('/emoji/2764.json');
     expect(animatedSrc('🍕')).toBeNull();
   });
 });

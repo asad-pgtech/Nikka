@@ -1,6 +1,6 @@
 /**
  * Emoji-only messages: detection, the full-screen effect each one plays, and which have a
- * self-hosted animated WebP (Noto Emoji Animation, CC BY 4.0) under `public/emoji/`.
+ * self-hosted animated Lottie (Noto Emoji Animation, CC BY 4.0) under `public/emoji/`.
  */
 
 export type EffectKind = 'rise' | 'rain' | 'stamp' | 'wiggle' | 'tongue' | 'splash' | 'avocado' | 'roar';
@@ -57,12 +57,12 @@ export function effectFor(emoji: string): EffectKind {
 export const ANIMATED: ReadonlySet<string> = new Set(
   keys(
     '😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😇 🥰 😍 🤩 😘 😋 😛 😜 🤪 😝 🤗 🤔 🤫 😐 😏 😴 😎 🥳 😮 😱 ' +
-      '😢 😭 🥺 😞 😡 🤬 😤 👍 👏 🙏 💪 ❤️ 💔 🔥 💯 🎉 👅 💦 👀 🦁 🥑',
+      '😢 😭 🥺 😞 😡 🤬 😤 👍 👏 🙏 💪 ❤️ 💔 🔥 💯 🎉 👀 🦁 🥑',
   ),
 );
 
-/** URL of the animated WebP for this emoji, or `null` if there is none. */
+/** URL of the animated Lottie JSON for this emoji, or `null` if there is none. */
 export function animatedSrc(emoji: string): string | null {
   const key = emojiKey(emoji);
-  return ANIMATED.has(key) ? `/emoji/${key}.webp` : null;
+  return ANIMATED.has(key) ? `/emoji/${key}.json` : null;
 }

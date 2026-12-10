@@ -17,6 +17,20 @@ cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
 registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html'), { denylist: [/^\/api\//] }));
 
+// Animated emoji (Lottie JSON, fetched on demand): cache-first, stored on first use.
+const EMOJI_CACHE = 'emoji-v1';
+registerRoute(
+  ({ url }) => url.origin === self.location.origin && url.pathname.startsWith('/emoji/'),
+  async ({ request }) => {
+    const cache = await caches.open(EMOJI_CACHE);
+    const hit = await cache.match(request);
+    if (hit) return hit;
+    const res = await fetch(request);
+    if (res.ok && res.headers.get('content-type')?.includes('json')) await cache.put(request, res.clone());
+    return res;
+  },
+);
+
 const TITLE = 'Presencia';
 const REF_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
