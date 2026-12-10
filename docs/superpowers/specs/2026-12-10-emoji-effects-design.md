@@ -21,8 +21,9 @@ animation is original or freely licensed — no Telegram assets.
 - Special effects override the mood:
   - **👅**: the big tongue shakes ~1 s with a slight stretch; 8–12 water drops spray out, arc down
     with gravity, fade.
-  - **💦**: big emoji drops in with squash-and-bounce; ring of 10–15 drops bursts out and falls;
-    5–8 beads appear on the "glass", slide down with faded trails, fade after ~2 s; one ripple.
+  - **💦**: water gushes out of the big emoji itself — no glass, beads or ripple. The emoji
+    squeezes (scale pulse) 3 times over ~1.2 s; each squeeze spurts 6–8 drops out of it in an
+    upward/outward fan, arcing with gravity and fading as they fall.
 - Effects are data-driven so more specials can be added later in one place.
 
 ## Non-goals
