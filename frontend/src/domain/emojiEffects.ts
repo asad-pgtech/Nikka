@@ -3,6 +3,8 @@
  * self-hosted animated Lottie (Noto Emoji Animation, CC BY 4.0) under `public/emoji/`.
  */
 
+import { ANIMATED_KEYS } from './animatedEmoji.generated';
+
 export type EffectKind = 'rise' | 'rain' | 'stamp' | 'wiggle' | 'tongue' | 'splash' | 'avocado' | 'roar';
 
 const MAX_EMOJI = 3;
@@ -57,13 +59,8 @@ export function effectFor(emoji: string): EffectKind {
   return EFFECTS.get(emojiKey(emoji)) ?? 'rise';
 }
 
-/** Keep in sync with `scripts/fetch-noto-emoji.mjs`. */
-export const ANIMATED: ReadonlySet<string> = new Set(
-  keys(
-    '😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😇 🥰 😍 🤩 😘 😋 😛 😜 🤪 😝 🤗 🤔 🤫 😐 😏 😴 😎 🥳 😮 😱 ' +
-      '😢 😭 🥺 😞 😡 🤬 😤 👍 👏 🙏 💪 ❤️ 💔 🔥 💯 🎉 👀 🦁 🥑',
-  ),
-);
+/** Emoji with a Lottie file in `public/emoji/` (all of Noto Emoji Animation). */
+export const ANIMATED: ReadonlySet<string> = new Set(ANIMATED_KEYS.split(' '));
 
 /** URL of the animated Lottie JSON for this emoji, or `null` if there is none. */
 export function animatedSrc(emoji: string): string | null {

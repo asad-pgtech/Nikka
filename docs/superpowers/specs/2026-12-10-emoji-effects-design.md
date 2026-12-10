@@ -11,7 +11,7 @@ animation is original or freely licensed — no Telegram assets.
 ## Goals
 
 - Emoji-only text message (1–3 emoji, nothing else) renders large, without a bubble background.
-- For a curated set of ~50 common emoji, the large emoji is an animated Noto Lottie (plays 3×, only while on screen).
+- For every Noto animated emoji (879, decided 2026-12-10; was a curated ~50), the large emoji is an animated Noto Lottie (plays 3×, only while on screen).
 - When an emoji-only message appears in the open conversation (sent by me, or received live), a
   screen effect plays once, chosen by mood:
   - **happy / love** (default, also for unlisted emoji): copies rise from the bottom, bouncy.

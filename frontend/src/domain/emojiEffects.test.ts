@@ -47,9 +47,18 @@ describe('assets', () => {
     expect(emojiKey('👍🏽')).toBe('1f44d_1f3fd');
   });
 
-  it('serves animated Lottie only for the curated set', () => {
+  it('serves animated Lottie for every Noto animated emoji, and nothing for the rest', () => {
     expect(animatedSrc('❤️')).toBe('/emoji/2764.json');
-    expect(animatedSrc('🍕')).toBeNull();
+    expect(animatedSrc('🐸')).toBe('/emoji/1f438.json');
+    expect(animatedSrc('🇧🇩')).toBeNull();
+  });
+
+  it('has a Lottie file on disk for every animated emoji', async () => {
+    const { existsSync } = await import('node:fs');
+    const { ANIMATED } = await import('./emojiEffects');
+    expect(ANIMATED.size).toBeGreaterThan(800);
+    const missing = [...ANIMATED].filter((k) => !existsSync(`public/emoji/${k}.json`));
+    expect(missing).toEqual([]);
   });
 });
 
