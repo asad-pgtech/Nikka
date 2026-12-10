@@ -24,6 +24,10 @@ animation is original or freely licensed — no Telegram assets.
   - **💦**: water gushes out of the big emoji itself — no glass, beads or ripple. The emoji
     squeezes (scale pulse) 3 times over ~1.2 s; each squeeze spurts 6–8 drops out of it in an
     upward/outward fan, arcing with gravity and fading as they fall.
+  - **🥑**: the big avocado wobbles, splits into two halves that tilt apart; the pit pops out,
+    bounces twice and rolls off; halves snap back together. ~1.6 s.
+  - **🦁**: roar — the big lion pulls back, then lunges (scale up ~1.3) with 3 curved sound-wave
+    arcs spreading out of its mouth side and fading; the chat view does one short heavy shake. ~1.4 s.
 - Effects are data-driven so more specials can be added later in one place.
 
 ## Non-goals

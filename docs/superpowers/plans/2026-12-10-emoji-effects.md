@@ -39,7 +39,7 @@
 
 **Interfaces:**
 - Produces:
-  - `export type EffectKind = 'rise' | 'rain' | 'stamp' | 'wiggle' | 'tongue' | 'splash'`
+  - `export type EffectKind = 'rise' | 'rain' | 'stamp' | 'wiggle' | 'tongue' | 'splash' | 'avocado' | 'roar'`
   - `export function emojiOnly(text: string | undefined): string[] | null` — graphemes (1–3) or `null`.
   - `export function effectFor(emoji: string): EffectKind` — specials first, then mood, default `'rise'`.
   - `export function emojiKey(emoji: string): string` — lowercase hex code points joined by `_`, U+FE0F removed (e.g. `❤️` → `2764`, `👍🏽` → `1f44d_1f3fd`).
@@ -62,16 +62,18 @@ expect(emojiOnly('')).toBeNull();
 expect(emojiOnly(undefined)).toBeNull();
 expect(effectFor('👅')).toBe('tongue');
 expect(effectFor('💦')).toBe('splash');
+expect(effectFor('🥑')).toBe('avocado');
+expect(effectFor('🦁')).toBe('roar');
 expect(effectFor('😭')).toBe('rain');
 expect(effectFor('😡')).toBe('stamp');
 expect(effectFor('😜')).toBe('wiggle');
 expect(effectFor('❤️')).toBe('rise');
 expect(effectFor('❤')).toBe('rise');
-expect(effectFor('🥑')).toBe('rise');
+expect(effectFor('🍕')).toBe('rise');
 expect(emojiKey('❤️')).toBe('2764');
 expect(emojiKey('👍🏽')).toBe('1f44d_1f3fd');
 expect(animatedSrc('❤️')).toBe('/emoji/2764.webp');
-expect(animatedSrc('🥑')).toBeNull();
+expect(animatedSrc('🍕')).toBeNull();
 ```
 
 - [ ] **Step 2: Run** `cd frontend && npx vitest run src/domain/emojiEffects.test.ts` — expect FAIL (module not found).
@@ -80,8 +82,8 @@ expect(animatedSrc('🥑')).toBeNull();
   - rain: 😢 😭 💔 😞 🥺 😔 😟 😿 ☹️ 🙁 😥
   - stamp: 😡 🤬 😤 💢 😠 👿
   - wiggle: 😛 😜 😝 🤪
-  - tongue: 👅 · splash: 💦
-  - `ANIMATED` (~50): 😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😇 🥰 😍 🤩 😘 😋 😛 😜 🤪 😝 🤗 🤔 🤫 😐 😏 😴 😎 🥳 😮 😱 😢 😭 🥺 😞 😡 🤬 😤 👍 👏 🙏 💪 ❤️ 💔 🔥 💯 🎉 👅 💦 👀
+  - tongue: 👅 · splash: 💦 · avocado: 🥑 · roar: 🦁
+  - `ANIMATED` (~50): 😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😇 🥰 😍 🤩 😘 😋 😛 😜 🤪 😝 🤗 🤔 🤫 😐 😏 😴 😎 🥳 😮 😱 😢 😭 🥺 😞 😡 🤬 😤 👍 👏 🙏 💪 ❤️ 💔 🔥 💯 🎉 👅 💦 👀 🦁 🥑
 
 - [ ] **Step 4: Run** the same command — expect PASS.
 
@@ -159,6 +161,8 @@ expect(animatedSrc('🥑')).toBeNull();
   - `wiggle`: add `fx-wiggle` to `.messages` (rotate ±2°, 3 cycles, 0.6 s); 5 copies bounce up 30–50vh and pop (scale 1.4, opacity 0) at ~0.9 s.
   - `tongue`: add `fx-lick` to the latest `.jumbo [data-emoji]` (translateX ±6 px + scaleY 1.08, ~8 cycles, 1 s); 10 drops (CSS: 8×11 px, `border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%`, light-blue radial gradient) spawned at that element's `getBoundingClientRect()` centre, flung outward (`--dx` ±60 px, up 40–80 px) then down 200 px with ease-in, fade.
   - `splash`: no glass/beads/ripple. Add `fx-gush` to the latest `.jumbo [data-emoji]`: 3 squeeze pulses (scale 1→0.9→1.08→1) at 0, 400, 800 ms. Each pulse spawns 7 drops (same drop shape as `tongue`, a bit larger) at the element's centre, launched in an upward fan (angle −150°…−30°, distance 70–130 px) then falling 220 px with ease-in, fading; total ≤ 2 s.
+  - `avocado`: on the latest `.jumbo [data-emoji]` hide the glyph and draw two clipped copies (left/right halves via `clip-path: inset(0 50% 0 0)` / `inset(0 0 0 50%)`): wobble ±8° 300 ms, halves rotate apart ∓18° and translateX ∓10 px; a pit (CSS circle 30 % of glyph size, brown radial gradient) pops up 60 px, bounces twice on a baseline 40 px below, rolls off 120 px sideways while fading; halves snap back at 1.4 s, glyph restored at 1.6 s.
+  - `roar`: on the latest jumbo: pull back (scale .9, 200 ms) then lunge (scale 1.3, 150 ms) and settle; 3 sound-wave arcs (CSS `border-right` 3 px curved via `border-radius: 50%`, 40→160 px, staggered 120 ms) spread from the glyph's facing side and fade; `fx-shake` on `.messages` once, ±10 px, 300 ms. Total ≤ 1.4 s.
   - All wrapped in `@media (prefers-reduced-motion: no-preference)`.
 
 - [ ] **Step 4: Verify manually** with two browser profiles: send `😂`, `😭`, `😡`, `😜`, `👅`, `💦` — each plays its effect on both sender and receiver; reopening the chat replays nothing; 5 quick `❤️` show at most 2 effects at once; typing and scrolling work during an effect; reduced-motion emulation shows nothing. Run `npm test` and `npx tsc --noEmit` — both clean.
