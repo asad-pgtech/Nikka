@@ -6,18 +6,22 @@
 export type EffectKind = 'rise' | 'rain' | 'stamp' | 'wiggle' | 'tongue' | 'splash' | 'avocado' | 'roar';
 
 const MAX_EMOJI = 3;
-const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+// Missing on old browsers (Safari < 14.1, Firefox < 125): then every message stays plain text.
+const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
 const PICTOGRAPHIC = /\p{Extended_Pictographic}/u;
+/** Renders as an emoji by default; others (™ © ↔ ☺) only with the U+FE0F emoji selector. */
+const PRESENTATION = /\p{Emoji_Presentation}/u;
 const FLAG = /^\p{Regional_Indicator}{2}$/u;
 const KEYCAP = /^[0-9#*]️?⃣$/u;
 
 function isEmoji(g: string): boolean {
-  return PICTOGRAPHIC.test(g) || FLAG.test(g) || KEYCAP.test(g);
+  if (FLAG.test(g) || KEYCAP.test(g)) return true;
+  return PICTOGRAPHIC.test(g) && (PRESENTATION.test(g) || g.includes('\uFE0F'));
 }
 
 /** The emoji of a message made only of 1–3 emoji (whitespace ignored), else `null`. */
 export function emojiOnly(text: string | undefined): string[] | null {
-  if (!text) return null;
+  if (!text || !segmenter) return null;
   const out: string[] = [];
   for (const { segment } of segmenter.segment(text)) {
     if (!segment.trim()) continue;

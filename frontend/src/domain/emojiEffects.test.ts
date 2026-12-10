@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { animatedSrc, effectFor, emojiKey, emojiOnly } from './emojiEffects';
 
 describe('emojiOnly', () => {
@@ -50,5 +50,26 @@ describe('assets', () => {
   it('serves animated Lottie only for the curated set', () => {
     expect(animatedSrc('❤️')).toBe('/emoji/2764.json');
     expect(animatedSrc('🍕')).toBeNull();
+  });
+});
+
+describe('text-style symbols', () => {
+  it('rejects symbols that render as text unless they carry U+FE0F', () => {
+    for (const s of ['™', '©', '↔', '▶', '‼', '☺']) expect(emojiOnly(s)).toBeNull();
+    expect(emojiOnly('☺️')).toEqual(['☺️']);
+    expect(emojiOnly('‼️')).toEqual(['‼️']);
+  });
+});
+
+describe('without Intl.Segmenter', () => {
+  it('loads and treats every message as plain text', async () => {
+    vi.resetModules();
+    vi.stubGlobal('Intl', { ...Intl, Segmenter: undefined });
+    try {
+      const mod = await import('./emojiEffects');
+      expect(mod.emojiOnly('❤️')).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

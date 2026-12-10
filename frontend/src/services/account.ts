@@ -65,6 +65,11 @@ export async function wipeDevice(removeServerAccount: () => Promise<void>): Prom
   }
   await deleteDatabase();
   try {
+    await caches.delete('emoji-v1'); // animated emoji cache (see sw.ts)
+  } catch {
+    /* ignore */
+  }
+  try {
     localStorage.clear();
     sessionStorage.clear();
   } catch {
