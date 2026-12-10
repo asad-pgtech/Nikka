@@ -4,6 +4,9 @@ Date: 2026-12-10 · Status: approved
 
 ## Intent
 
+> **Update 2026-12-10:** the full-screen CSS effects below were built, then removed at the user's
+> request. Only the big animated Lottie emoji remains.
+
 Make emoji-only messages feel alive: the emoji shows big and animated in the chat, and a short
 full-screen effect plays that matches its mood. Inspired by Telegram's animated emoji, but every
 animation is original or freely licensed — no Telegram assets.

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { animatedSrc, effectFor, emojiKey, emojiOnly } from './emojiEffects';
+import { animatedSrc, emojiKey, emojiOnly } from './emojiEffects';
 
 describe('emojiOnly', () => {
   it('returns graphemes for 1–3 emoji, ignoring whitespace', () => {
@@ -20,24 +20,6 @@ describe('emojiOnly', () => {
     expect(emojiOnly('#')).toBeNull();
     expect(emojiOnly('')).toBeNull();
     expect(emojiOnly(undefined)).toBeNull();
-  });
-});
-
-describe('effectFor', () => {
-  it('picks special effects first', () => {
-    expect(effectFor('👅')).toBe('tongue');
-    expect(effectFor('💦')).toBe('splash');
-    expect(effectFor('🥑')).toBe('avocado');
-    expect(effectFor('🦁')).toBe('roar');
-  });
-
-  it('picks the mood, defaulting to rise', () => {
-    expect(effectFor('😭')).toBe('rain');
-    expect(effectFor('😡')).toBe('stamp');
-    expect(effectFor('😜')).toBe('wiggle');
-    expect(effectFor('❤️')).toBe('rise');
-    expect(effectFor('❤')).toBe('rise');
-    expect(effectFor('🍕')).toBe('rise');
   });
 });
 

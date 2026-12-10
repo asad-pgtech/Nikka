@@ -1,11 +1,9 @@
 /**
- * Emoji-only messages: detection, the full-screen effect each one plays, and which have a
+ * Emoji-only messages: detection, and which emoji have a
  * self-hosted animated Lottie (Noto Emoji Animation, CC BY 4.0) under `public/emoji/`.
  */
 
 import { ANIMATED_KEYS } from './animatedEmoji.generated';
-
-export type EffectKind = 'rise' | 'rain' | 'stamp' | 'wiggle' | 'tongue' | 'splash' | 'avocado' | 'roar';
 
 const MAX_EMOJI = 3;
 // Missing on old browsers (Safari < 14.1, Firefox < 125): then every message stays plain text.
@@ -40,23 +38,6 @@ export function emojiKey(emoji: string): string {
     .filter((cp) => cp !== 0xfe0f)
     .map((cp) => cp.toString(16))
     .join('_');
-}
-
-const keys = (list: string): string[] => list.split(' ').map(emojiKey);
-
-const EFFECTS = new Map<string, EffectKind>([
-  ...keys('😢 😭 💔 😞 🥺 😔 😟 😿 ☹️ 🙁 😥').map((k) => [k, 'rain'] as const),
-  ...keys('😡 🤬 😤 💢 😠 👿').map((k) => [k, 'stamp'] as const),
-  ...keys('😛 😜 😝 🤪').map((k) => [k, 'wiggle'] as const),
-  [emojiKey('👅'), 'tongue'],
-  [emojiKey('💦'), 'splash'],
-  [emojiKey('🥑'), 'avocado'],
-  [emojiKey('🦁'), 'roar'],
-]);
-
-/** The effect an emoji plays: its special effect, else its mood, else `rise`. */
-export function effectFor(emoji: string): EffectKind {
-  return EFFECTS.get(emojiKey(emoji)) ?? 'rise';
 }
 
 /** Emoji with a Lottie file in `public/emoji/` (all of Noto Emoji Animation). */
