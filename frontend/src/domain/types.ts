@@ -18,6 +18,9 @@ export interface ChatMessage {
   deleted?: boolean;
   /** Media no longer available on the server (TTL expired or already fetched elsewhere). */
   mediaExpired?: boolean;
+  /** Outgoing: epoch ms the peer's device received / read it (from the receipt's server time). */
+  deliveredAt?: number;
+  readAt?: number;
   /** Incoming: whether we've sent a read receipt. */
   readSent?: boolean;
   /** Incoming: opaque push reference, used to route a notification tap to this conversation. */

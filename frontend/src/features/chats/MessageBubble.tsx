@@ -8,7 +8,7 @@ import { downloadMedia, mediaUrl } from '@/services/media';
 import { getController } from '@/services/session';
 import { useChat } from '@/state/chat';
 import { BigEmoji } from './BigEmoji';
-import { formatBytes, formatDuration, formatTime } from './format';
+import { formatBytes, formatDuration, formatTime, formatWhen } from './format';
 
 interface Props {
   msg: ChatMessage;
@@ -21,6 +21,13 @@ interface Props {
 
 export const MessageBubble = memo(function MessageBubble({ msg, replied, onActions, onReply, onRetry }: Props) {
   const longPress = useLongPress(onActions, 500);
+  const [showInfo, setShowInfo] = useState(false);
+  // Tap an outgoing bubble to toggle when it was seen; taps on controls inside it are left alone.
+  const onTap = (e: React.MouseEvent) => {
+    if (msg.dir !== 'out' || msg.deleted) return;
+    if ((e.target as HTMLElement).closest('button, a, audio, video')) return;
+    setShowInfo((v) => !v);
+  };
   const hintRef = useRef<HTMLSpanElement>(null);
   const onProgress = useCallback((p: number) => {
     const el = hintRef.current;
@@ -54,6 +61,7 @@ export const MessageBubble = memo(function MessageBubble({ msg, replied, onActio
         className={`bubble${msg.deleted ? ' deleted' : ''}${big ? ' jumbo' : ''}${reactions.length ? ' has-reactions' : ''}`}
         ref={swipe.ref}
         {...longPress}
+        onClick={onTap}
       >
         {replied && (
           <div className="reply">{replied.deleted ? 'Deleted message' : (replied.body ?? replied.caption ?? 'Attachment')}</div>
@@ -83,9 +91,18 @@ export const MessageBubble = memo(function MessageBubble({ msg, replied, onActio
           </button>
         )}
       </div>
+      {showInfo && <div className="seen-info">{seenText(msg)}</div>}
     </div>
   );
 });
+
+function seenText(msg: ChatMessage): string {
+  if (msg.status === 'read') return msg.readAt ? `Seen ${formatWhen(msg.readAt)}` : 'Seen';
+  if (msg.status === 'delivered') return msg.deliveredAt ? `Delivered ${formatWhen(msg.deliveredAt)} · not seen yet` : 'Delivered · not seen yet';
+  if (msg.status === 'failed') return 'Not sent';
+  if (msg.status === 'sending') return 'Sending…';
+  return 'Sent · not seen yet';
+}
 
 function StatusIcon({ msg, onRetry }: { msg: ChatMessage; onRetry: () => void }) {
   switch (msg.status) {

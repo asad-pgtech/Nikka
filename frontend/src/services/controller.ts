@@ -275,8 +275,8 @@ export class ChatController {
     for (const item of items) {
       try {
         if (item.kind === 'msg') await this.onIncomingMessage(item);
-        else if (item.kind === 'delivered' && item.msg_id) await this.onReceipt(item.from, [item.msg_id], 'delivered');
-        else if (item.kind === 'read' && item.msg_ids) await this.onReceipt(item.from, item.msg_ids, 'read');
+        else if (item.kind === 'delivered' && item.msg_id) await this.onReceipt(item.from, [item.msg_id], 'delivered', item.ts);
+        else if (item.kind === 'read' && item.msg_ids) await this.onReceipt(item.from, item.msg_ids, 'read', item.ts);
       } catch {
         /* undecryptable or malformed items are dropped (acked) so they don't loop forever */
       }
@@ -416,12 +416,12 @@ export class ChatController {
     useChat.getState().upsertMessage(updated);
   }
 
-  private async onReceipt(peer: string, ids: string[], status: 'delivered' | 'read'): Promise<void> {
+  private async onReceipt(peer: string, ids: string[], status: 'delivered' | 'read', at: number): Promise<void> {
     const rank = { failed: 0, sending: 1, sent: 2, delivered: 3, read: 4, received: 0 } as const;
     for (const id of ids) {
       const msg = await this.store.getMessage(peer, id);
       if (!msg || msg.dir !== 'out' || rank[msg.status] >= rank[status]) continue;
-      const updated = { ...msg, status };
+      const updated = { ...msg, status, ...(status === 'read' ? { readAt: at } : { deliveredAt: at }) };
       await this.store.putMessage(updated);
       useChat.getState().upsertMessage(updated);
     }

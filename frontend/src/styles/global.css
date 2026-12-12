@@ -167,6 +167,8 @@ button.list-item:active { background: var(--surface-2); }
 .msg-row.in .swipe-hint { left: 4px; }
 .msg-row.out .swipe-hint { right: 4px; }
 .msg-row.out { justify-content: flex-end; }
+.msg-row.out:has(.seen-info) { flex-direction: column; align-items: flex-end; }
+.seen-info { font-size: 0.7rem; color: var(--text-2); margin: 2px 6px 4px; }
 .bubble { max-width: min(78%, 520px); padding: 8px 12px; border-radius: 18px; box-shadow: var(--shadow); word-wrap: break-word; white-space: pre-wrap; position: relative; user-select: text; }
 .msg-row.in .bubble { background: var(--bubble-in); color: var(--bubble-in-text); border-bottom-left-radius: 6px; }
 .msg-row.out .bubble { background: var(--bubble-out); color: var(--bubble-out-text); border-bottom-right-radius: 6px; }
