@@ -42,7 +42,7 @@ export const MessageBubble = memo(function MessageBubble({ msg, replied, onActio
     onProgress,
   );
   const reactions = msg.deleted ? [] : shownReactions(msg);
-  const big = msg.kind === 'text' && !msg.deleted && !replied ? emojiOnly(msg.body) : null;
+  const big = msg.kind === 'text' && !msg.deleted ? emojiOnly(msg.body) : null;
   if (msg.kind === 'notice') {
     return (
       <div className="notice" role="note">

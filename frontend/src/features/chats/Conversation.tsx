@@ -52,7 +52,7 @@ export function Conversation({ peer }: { peer: string }) {
     for (const m of messages) {
       if (seen.current.ids.has(m.id)) continue;
       seen.current.ids.add(m.id);
-      const emoji = m.kind === 'text' && !m.deleted && !m.replyTo ? emojiOnly(m.body) : null;
+      const emoji = m.kind === 'text' && !m.deleted ? emojiOnly(m.body) : null;
       if (emoji) fresh.push({ id: m.id, emoji: emoji[0], kind: effectFor(emoji[0]) });
     }
     if (fresh.length && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {

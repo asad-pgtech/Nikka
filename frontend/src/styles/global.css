@@ -197,6 +197,7 @@ button.list-item:active { background: var(--surface-2); }
   @keyframes idle-drip { 0%, 100% { transform: scale(1); } 40% { transform: scale(0.92, 1.06); } 70% { transform: scale(1.06, 0.95); } }
 }
 .bubble .reply { border-left: 3px solid currentColor; padding: 2px 8px; margin-bottom: 4px; font-size: 0.85rem; opacity: 0.8; border-radius: 4px; background: rgb(0 0 0 / 6%); }
+.bubble.jumbo .reply { background: var(--surface); color: var(--text); opacity: 1; box-shadow: var(--shadow); max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bubble img.media, .bubble video.media { display: block; max-width: 100%; max-height: 320px; border-radius: 12px; margin: -2px -6px 4px; width: calc(100% + 12px); object-fit: cover; background: rgb(0 0 0 / 10%); }
 .bubble audio { width: 240px; max-width: 100%; }
 .bubble .attachment { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
