@@ -19,6 +19,18 @@ interface Props {
   onRetry: () => void;
 }
 
+/** Scroll the conversation to a message and flash it so it is easy to spot. */
+function jumpTo(id: string) {
+  const row = document.querySelector<HTMLElement>(`.msg-row[data-id="${CSS.escape(id)}"]`);
+  if (!row) return;
+  const smooth = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  row.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
+  row.classList.remove('flash');
+  void row.offsetWidth; // restart the animation on repeated taps
+  row.classList.add('flash');
+  row.addEventListener('animationend', () => row.classList.remove('flash'), { once: true });
+}
+
 export const MessageBubble = memo(function MessageBubble({ msg, replied, onActions, onReply, onRetry }: Props) {
   const longPress = useLongPress(onActions, 500);
   const [showInfo, setShowInfo] = useState(false);
@@ -64,7 +76,24 @@ export const MessageBubble = memo(function MessageBubble({ msg, replied, onActio
         onClick={onTap}
       >
         {replied && (
-          <div className="reply">{replied.deleted ? 'Deleted message' : (replied.body ?? replied.caption ?? 'Attachment')}</div>
+          <div
+            className="reply"
+            role="button"
+            tabIndex={0}
+            aria-label="Go to replied message"
+            onClick={(e) => {
+              e.stopPropagation();
+              jumpTo(replied.id);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                jumpTo(replied.id);
+              }
+            }}
+          >
+            {replied.deleted ? 'Deleted message' : (replied.body ?? replied.caption ?? 'Attachment')}
+          </div>
         )}
         {msg.deleted ? (
           'This message was deleted'
