@@ -24,7 +24,7 @@
 }
 .screen[data-chat-theme='night'] .composer textarea { background: #1f2557; color: var(--text); border-color: var(--border); }
 .screen[data-chat-theme='night'] .reply-preview { background: rgb(10 14 40 / 70%); color: var(--text); }
-.screen[data-chat-theme='night'] .msg-row.in .bubble { border: 1px solid #2e3577; }
+.screen[data-chat-theme='night'] .msg-row.in .bubble:not(.jumbo) { border: 1px solid #2e3577; }
 .screen[data-chat-theme='night'] .msg-row.out .bubble:not(.jumbo) {
   background: linear-gradient(135deg, #22d3ee, #6366f1);
   box-shadow: 0 0 16px rgb(99 102 241 / 45%);

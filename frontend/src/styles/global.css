@@ -62,10 +62,11 @@ button { cursor: pointer; }
   padding-left: var(--safe-left);
   padding-right: var(--safe-right);
 }
-/* Chat themes with a backdrop (themes/): the decor sits behind the chat, which stays interactive. */
-.screen[data-chat-theme]:not([data-chat-theme='classic']) { position: relative; }
-.chat-decor { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.screen[data-chat-theme]:not([data-chat-theme='classic']) > :is(.topbar, .messages, .typing, .composer, .reply-preview, .error-text) { position: relative; z-index: 1; }
+/* Chat themes with a backdrop (themes/): the decor paints behind the chat via a negative z-index inside
+   the isolated screen, so no chat element needs its own stacking context (the photo viewer, effects and
+   sheets keep their fixed z-index order). */
+.screen[data-chat-theme]:not([data-chat-theme='classic']) { position: relative; isolation: isolate; }
+.chat-decor { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .topbar {
   display: flex;
   align-items: center;
