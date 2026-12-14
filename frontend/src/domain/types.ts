@@ -1,4 +1,5 @@
 /** Decrypted domain models. These only exist in memory while the vault is unlocked. */
+import type { ChatThemeId } from '@/features/chats/themes';
 import type { MediaDescriptor } from '@/lib/crypto/message';
 
 export type MessageStatus = 'sending' | 'sent' | 'delivered' | 'read' | 'failed' | 'received';
@@ -99,6 +100,7 @@ export interface LocalSettings {
   readReceipts: boolean;
   autoLockSeconds: number;
   notifications: boolean;
+  chatTheme: ChatThemeId;
 }
 
 export interface Friend {
