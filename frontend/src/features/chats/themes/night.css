@@ -1,0 +1,67 @@
+/* Night Sky chat theme. Everything is scoped to the themed conversation screen; always dark. */
+.screen[data-chat-theme='night'] {
+  --bg: #0b1030;
+  --surface: #161c4a;
+  --surface-2: #1f2557;
+  --text: #e6e9ff;
+  --text-2: #9aa3e0;
+  --border: #2e3577;
+  --accent: #818cf8;
+  --bubble-in: #1f2557;
+  --bubble-in-text: #e6e9ff;
+  --bubble-out: #4f46e5;
+  --bubble-out-text: #ffffff;
+  color-scheme: dark;
+  color: var(--text);
+  background: radial-gradient(120% 60% at 50% 110%, #3b2a7a 0%, transparent 70%), linear-gradient(180deg, #070b26 0%, #141a46 100%);
+}
+.screen[data-chat-theme='night'] .topbar,
+.screen[data-chat-theme='night'] .composer {
+  background: rgb(10 14 40 / 70%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-color: rgb(46 53 119 / 60%);
+}
+.screen[data-chat-theme='night'] .composer textarea { background: #1f2557; color: var(--text); border-color: var(--border); }
+.screen[data-chat-theme='night'] .reply-preview { background: rgb(10 14 40 / 70%); color: var(--text); }
+.screen[data-chat-theme='night'] .msg-row.in .bubble { border: 1px solid #2e3577; }
+.screen[data-chat-theme='night'] .msg-row.out .bubble:not(.jumbo) {
+  background: linear-gradient(135deg, #22d3ee, #6366f1);
+  box-shadow: 0 0 16px rgb(99 102 241 / 45%);
+}
+.screen[data-chat-theme='night'] .day-sep { color: var(--text); }
+.screen[data-chat-theme='night'] .day-sep { display: block; width: fit-content; margin: 10px auto 4px; padding: 2px 10px; border-radius: 999px; background: rgb(255 255 255 / 10%); }
+
+/* Stars and moon */
+.ns-star {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px rgb(255 255 255 / 80%);
+  opacity: 0.6;
+}
+.ns-star.sparkle { width: calc(var(--s) * 3); height: calc(var(--s) * 3); background: none; box-shadow: none; }
+.ns-star.sparkle::before,
+.ns-star.sparkle::after { content: ''; position: absolute; left: 50%; top: 50%; background: #fff; border-radius: 2px; transform: translate(-50%, -50%); }
+.ns-star.sparkle::before { width: 100%; height: 1.5px; }
+.ns-star.sparkle::after { width: 1.5px; height: 100%; }
+.ns-moon {
+  position: absolute;
+  top: calc(var(--safe-top) + 76px);
+  right: 22px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  box-shadow: inset -14px 6px 0 0 #fdf1c7;
+  filter: drop-shadow(0 0 10px rgb(253 241 199 / 55%));
+  transform: rotate(-15deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ns-star { animation: ns-twinkle var(--d) ease-in-out var(--dl) infinite; }
+  @keyframes ns-twinkle {
+    0%, 100% { opacity: 0.25; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.15); }
+  }
+}

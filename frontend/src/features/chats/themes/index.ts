@@ -4,6 +4,8 @@
  * drawn behind the messages (never interactive).
  */
 import type { ComponentType } from 'react';
+import { NightSkyDecor } from './NightSkyDecor';
+import './night.css';
 
 export type ChatThemeId = 'classic' | 'night';
 
@@ -23,6 +25,7 @@ export const CHAT_THEMES: readonly ChatTheme[] = [
     id: 'night',
     name: 'Night Sky',
     preview: 'radial-gradient(120% 60% at 50% 110%, #3b2a7a, transparent 70%), linear-gradient(180deg, #070b26, #141a46)',
+    Decor: NightSkyDecor,
   },
 ];
 

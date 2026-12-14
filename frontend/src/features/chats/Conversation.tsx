@@ -14,6 +14,7 @@ import { Composer } from './Composer';
 import { EmojiEffects, type Fx } from './EmojiEffects';
 import { MessageBubble } from './MessageBubble';
 import { formatDay, formatLastSeen } from './format';
+import { chatTheme } from './themes';
 
 /** At most this many emoji effects play at once; older ones are dropped. */
 const MAX_EFFECTS = 2;
@@ -24,6 +25,7 @@ export function Conversation({ peer }: { peer: string }) {
   const typing = useChat((s) => Boolean(s.typing[peer]));
   const online = useChat((s) => s.presence.some((p) => p.code === peer));
   const friend = useChat((s) => s.friends.find((f) => f.code === peer));
+  const theme = chatTheme(useChat((s) => s.settings.chatTheme));
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const [actionsFor, setActionsFor] = useState<ChatMessage | null>(null);
   const [showInfo, setShowInfo] = useState(false);
@@ -80,7 +82,8 @@ export function Conversation({ peer }: { peer: string }) {
 
   let lastDay = '';
   return (
-    <div className="screen">
+    <div className="screen" data-chat-theme={theme.id}>
+      {theme.Decor && <theme.Decor />}
       <TopBar
         onBack={() => ctrl.closeConversation()}
         title={
