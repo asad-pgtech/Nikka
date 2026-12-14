@@ -71,8 +71,8 @@ Server verifies `ts` is within ±10 minutes of server time. Clients re-verify si
 ### Authenticated
 | Method | Path | Body | Response |
 |---|---|---|---|
-| GET | `/api/me` | – | `{"code","display_name","username","discoverable","show_last_seen"}` (`username` null until chosen) |
-| PATCH | `/api/me` | `{"display_name"?,"username"?,"discoverable"?,"show_last_seen"?}` | same as GET. Username in use → `409 username_taken`. |
+| GET | `/api/me` | – | `{"code","display_name","username","discoverable","show_last_seen","quiet_schedule"}` (`username` null until chosen) |
+| PATCH | `/api/me` | `{"display_name"?,"username"?,"discoverable"?,"show_last_seen"?,"quiet_schedule"?}` | same as GET. `quiet_schedule` (default false) limits pushes by a fixed weekly plan in Bangladesh time; see `backend/app/services/quiet_schedule.py`. Username in use → `409 username_taken`. |
 | DELETE | `/api/me` | – | `204`, removes user, friendships, queue, media, push subs |
 | GET | `/api/users/{query}` | – | `PublicUser` = `{"code","display_name","username","identity_key","agreement_key","agreement_key_sig"}`; `404 not_found` if missing **or** a block exists either way. Rate-limited (`429 rate_limited`). `query` is an exact code, or an exact username (`name` or `@name`); a bare query that is a valid code is tried as a code first. |
 | GET | `/api/friends` | – | `{"friends":[Friend]}` |

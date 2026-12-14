@@ -22,6 +22,7 @@ interface ChatState {
     username?: string | null;
     discoverable: boolean;
     showLastSeen: boolean;
+    quietSchedule?: boolean;
     avatar?: string;
   } | null;
   settings: LocalSettings;

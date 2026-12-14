@@ -68,7 +68,7 @@ def build_container(settings: Settings, client: AsyncMongoClient) -> Container:
     users = UserService(users_repo, friendships_repo, lookup_limiter)
     friends = FriendService(settings, users_repo, friendships_repo, RequestLogRepository(db), manager, presence)
     push = PushService(settings, push_repo)
-    messaging = MessagingService(settings, queue_repo, friends, manager, push)
+    messaging = MessagingService(settings, queue_repo, friends, manager, push, users_repo)
     media = MediaService(settings, media_repo, friends)
     account = AccountService(users_repo, friendships_repo, queue_repo, push_repo, media, manager, presence)
 

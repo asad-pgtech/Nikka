@@ -91,6 +91,7 @@ class UserService:
             "username": doc.get("username"),
             "discoverable": doc["discoverable"],
             "show_last_seen": shows_last_seen(doc),
+            "quiet_schedule": bool(doc.get("quiet_schedule", False)),
         }
 
     async def update_me(self, code: str, patch: MePatch) -> dict[str, Any]:

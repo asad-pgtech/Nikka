@@ -139,6 +139,7 @@ export function SettingsScreen() {
               </select>
             </label>
             <NotificationsRow />
+            <QuietScheduleRow />
             <button className="list-item" onClick={() => setPanel('blocked')}>
               <span className="grow">Blocked users</span>
               <span className="muted">{blocked.length}</span>
@@ -381,6 +382,74 @@ function WipePanel({ onClose }: { onClose: () => void }) {
         </button>
       </div>
     </Sheet>
+  );
+}
+
+const SCHEDULE: { days: string; cells: Cell[] }[] = [
+  { days: 'Sun–Wed', cells: ['throttle', 'every', 'throttle', 'throttle'] },
+  { days: 'Thu', cells: ['throttle', 'every', 'silent', 'silent'] },
+  { days: 'Fri', cells: ['silent', 'silent', 'silent', 'silent'] },
+  { days: 'Sat', cells: ['silent', 'silent', 'silent', 'throttle'] },
+];
+type Cell = 'every' | 'throttle' | 'silent';
+const CELL_LABEL: Record<Cell, string> = { every: 'Every', throttle: '1 / 30 min', silent: 'Silent' };
+
+/** Opt-in weekly plan the server applies to pushes (Bangladesh time); the matrix is view-only. */
+function QuietScheduleRow() {
+  const me = useChat((s) => s.me);
+  const ctrl = getController();
+  const [error, setError] = useState<string | null>(null);
+  if (!me) return null;
+  const on = me.quietSchedule ?? false;
+  const toggle = (v: boolean) => {
+    setError(null);
+    ctrl.updateProfile({ quietSchedule: v }).catch((e: unknown) => setError(e instanceof Error ? e.message : 'Something went wrong.'));
+  };
+  return (
+    <div className="list-item" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
+      <div className="row">
+        <div className="grow">
+          Quiet schedule
+          <div className="tiny muted">Fewer notifications in the evening, at night and on weekends.</div>
+        </div>
+        <Toggle label="Quiet schedule" checked={on} onChange={toggle} />
+      </div>
+      {on && (
+        <>
+          <table className="schedule">
+            <thead>
+              <tr>
+                <th />
+                <th>00–10</th>
+                <th>10–19</th>
+                <th>19–20</th>
+                <th>20–24</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SCHEDULE.map((r) => (
+                <tr key={r.days}>
+                  <th>{r.days}</th>
+                  {r.cells.map((c, i) => (
+                    <td key={i} className={c}>
+                      {CELL_LABEL[c]}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="tiny muted">
+            Bangladesh time. Every: one notification per message. 1 / 30 min: at most one per sender every half hour. Silent: none; messages still arrive.
+          </div>
+        </>
+      )}
+      {error && (
+        <div className="error-text" role="alert">
+          {error}
+        </div>
+      )}
+    </div>
   );
 }
 

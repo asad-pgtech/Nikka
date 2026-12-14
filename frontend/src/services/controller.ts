@@ -734,6 +734,7 @@ export class ChatController {
         username: res.username ?? null,
         discoverable: res.discoverable,
         showLastSeen: res.show_last_seen ?? true,
+        quietSchedule: res.quiet_schedule ?? false,
         avatar: this.avatar.url ?? undefined,
       },
     });
@@ -797,12 +798,14 @@ export class ChatController {
     username?: string;
     discoverable?: boolean;
     showLastSeen?: boolean;
+    quietSchedule?: boolean;
   }): Promise<void> {
     const res = await Api.updateMe({
       display_name: patch.displayName,
       username: patch.username,
       discoverable: patch.discoverable,
       show_last_seen: patch.showLastSeen,
+      quiet_schedule: patch.quietSchedule,
     });
     this.setMe(res);
     if (patch.showLastSeen !== undefined) await this.refreshFriends(); // visibility is reciprocal
