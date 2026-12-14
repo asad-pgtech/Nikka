@@ -7,6 +7,7 @@ import { formatCode } from '@/lib/crypto/code';
 import { makeAvatar } from '@/lib/media/thumbnails';
 import { AvatarCropper } from './AvatarCropper';
 import { UsernameForm } from './UsernameForm';
+import { CHAT_THEMES } from '@/features/chats/themes';
 import { isIOS, isStandalone } from '@/lib/platform';
 import { exportBackup } from '@/services/backup';
 import { disablePush, enablePush, pushUnavailableReason, sendTestPush } from '@/services/push';
@@ -104,6 +105,11 @@ export function SettingsScreen() {
                 onChange={(v) => void safe(() => ctrl.updateProfile({ discoverable: v }))}
               />
             </div>
+          </div>
+
+          <div className="section-title">Appearance</div>
+          <div className="list">
+            <ChatThemeRow />
           </div>
 
           <div className="section-title">Privacy</div>
@@ -449,6 +455,38 @@ function QuietScheduleRow() {
           {error}
         </div>
       )}
+    </div>
+  );
+}
+
+/** Pick the chat screen theme (stored on this device only). */
+function ChatThemeRow() {
+  const current = useChat((s) => s.settings.chatTheme);
+  const ctrl = getController();
+  return (
+    <div className="list-item" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>
+      <div>
+        Chat theme
+        <div className="tiny muted">Background and bubbles in conversations. Only on this device.</div>
+      </div>
+      <div className="theme-tiles" role="radiogroup" aria-label="Chat theme">
+        {CHAT_THEMES.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="radio"
+            aria-checked={current === t.id}
+            className={`theme-tile${current === t.id ? ' selected' : ''}`}
+            onClick={() => void ctrl.updateSettings({ chatTheme: t.id })}
+          >
+            <span className="theme-tile-art" data-theme={t.id} style={{ background: t.preview }}>
+              <span className="mini in" />
+              <span className="mini out" />
+            </span>
+            <span className="small">{t.name}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

@@ -328,3 +328,16 @@ button.list-item:active { background: var(--surface-2); }
 .schedule td.every { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .schedule td.throttle { background: color-mix(in srgb, #f59e0b 22%, transparent); }
 .schedule td.silent { background: rgb(127 127 127 / 15%); opacity: 0.8; }
+
+/* Settings: chat theme picker */
+.theme-tiles { display: flex; gap: 12px; flex-wrap: wrap; }
+.theme-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+.theme-tile-art { position: relative; width: 72px; height: 96px; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 5px; padding: 8px 7px; box-sizing: border-box; }
+.theme-tile.selected .theme-tile-art { outline: 2px solid var(--accent); outline-offset: 2px; }
+.theme-tile-art .mini { height: 10px; border-radius: 6px; }
+.theme-tile-art .mini.in { width: 60%; align-self: flex-start; background: var(--bubble-in); box-shadow: var(--shadow); }
+.theme-tile-art .mini.out { width: 50%; align-self: flex-end; background: var(--bubble-out); }
+.theme-tile-art[data-theme='night'] .mini.in { background: #1f2557; border: 1px solid #2e3577; box-shadow: none; }
+.theme-tile-art[data-theme='night'] .mini.out { background: linear-gradient(135deg, #22d3ee, #6366f1); box-shadow: 0 0 8px rgb(99 102 241 / 50%); }
+.theme-tile-art[data-theme='night']::before { content: ''; position: absolute; top: 10px; right: 10px; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset -4px 2px 0 0 #fdf1c7; filter: drop-shadow(0 0 3px rgb(253 241 199 / 60%)); transform: rotate(-15deg); }
+.theme-tile-art[data-theme='night']::after { content: ''; position: absolute; inset: 0; background: radial-gradient(1px 1px at 20% 20%, #fff 99%, transparent), radial-gradient(1px 1px at 45% 35%, #fff 99%, transparent), radial-gradient(1.2px 1.2px at 15% 55%, #fff 99%, transparent), radial-gradient(1px 1px at 60% 12%, #fff 99%, transparent), radial-gradient(1px 1px at 80% 45%, #fff 99%, transparent); pointer-events: none; }
