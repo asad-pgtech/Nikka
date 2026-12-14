@@ -31,6 +31,12 @@ must be cheap.
   theme.
 - Classic must look exactly as it does today; nobody's chat changes after the update until they pick a theme.
 
+## Update 2026-12-14 (after first deploy)
+
+- Added **Doodle** and **Aurora** (mockups B and C). Picker order: Night Sky, Classic, Doodle, Aurora.
+- **Night Sky is now the default**, also for stored ids that no longer exist. Users who explicitly chose
+  Classic keep it; everyone else sees Night Sky after updating. This supersedes the "Classic default" lines below.
+
 ## Decisions
 
 - **Approach 1 (chosen):** a theme registry. Each theme is an entry `{ id, name, preview, Decor? }` in

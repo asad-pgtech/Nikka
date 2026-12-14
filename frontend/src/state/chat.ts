@@ -12,7 +12,7 @@ export interface TransferProgress {
   error?: boolean;
 }
 
-export const DEFAULT_SETTINGS: LocalSettings = { readReceipts: true, autoLockSeconds: 120, notifications: false, chatTheme: 'classic' };
+export const DEFAULT_SETTINGS: LocalSettings = { readReceipts: true, autoLockSeconds: 120, notifications: false, chatTheme: 'night' };
 
 interface ChatState {
   me: {

@@ -7,7 +7,7 @@ import { formatCode } from '@/lib/crypto/code';
 import { makeAvatar } from '@/lib/media/thumbnails';
 import { AvatarCropper } from './AvatarCropper';
 import { UsernameForm } from './UsernameForm';
-import { CHAT_THEMES } from '@/features/chats/themes';
+import { CHAT_THEMES, chatTheme } from '@/features/chats/themes';
 import { isIOS, isStandalone } from '@/lib/platform';
 import { exportBackup } from '@/services/backup';
 import { disablePush, enablePush, pushUnavailableReason, sendTestPush } from '@/services/push';
@@ -461,7 +461,7 @@ function QuietScheduleRow() {
 
 /** Pick the chat screen theme (stored on this device only). */
 function ChatThemeRow() {
-  const current = useChat((s) => s.settings.chatTheme);
+  const current = chatTheme(useChat((s) => s.settings.chatTheme)).id;
   const ctrl = getController();
   return (
     <div className="list-item" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>

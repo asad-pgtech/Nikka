@@ -342,3 +342,8 @@ button.list-item:active { background: var(--surface-2); }
 .theme-tile-art[data-theme='night'] .mini.out { background: linear-gradient(135deg, #22d3ee, #6366f1); box-shadow: 0 0 8px rgb(99 102 241 / 50%); }
 .theme-tile-art[data-theme='night']::before { content: ''; position: absolute; top: 10px; right: 10px; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset -4px 2px 0 0 #fdf1c7; filter: drop-shadow(0 0 3px rgb(253 241 199 / 60%)); transform: rotate(-15deg); }
 .theme-tile-art[data-theme='night']::after { content: ''; position: absolute; inset: 0; background: radial-gradient(1px 1px at 20% 20%, #fff 99%, transparent), radial-gradient(1px 1px at 45% 35%, #fff 99%, transparent), radial-gradient(1.2px 1.2px at 15% 55%, #fff 99%, transparent), radial-gradient(1px 1px at 60% 12%, #fff 99%, transparent), radial-gradient(1px 1px at 80% 45%, #fff 99%, transparent); pointer-events: none; }
+.theme-tile-art[data-theme='doodle'] { background-image: radial-gradient(circle at 30% 30%, transparent 3px, #90a97f 3.5px, transparent 4.5px), radial-gradient(circle at 75% 25%, transparent 3px, #90a97f 3.5px, transparent 4.5px) !important; background-color: #dfe9d4 !important; background-size: 36px 36px !important; }
+.theme-tile-art[data-theme='doodle'] .mini.in { background: #ffffff; box-shadow: 0 1px 1px rgb(0 0 0 / 12%); }
+.theme-tile-art[data-theme='doodle'] .mini.out { background: #e3f7c8; box-shadow: 0 1px 1px rgb(0 0 0 / 12%); }
+.theme-tile-art[data-theme='aurora'] .mini.in { background: rgb(255 255 255 / 30%); box-shadow: none; border: 1px solid rgb(255 255 255 / 40%); }
+.theme-tile-art[data-theme='aurora'] .mini.out { background: linear-gradient(135deg, #ff6fa0, #9b6bff); }

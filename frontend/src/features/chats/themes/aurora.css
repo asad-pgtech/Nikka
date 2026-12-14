@@ -1,0 +1,34 @@
+/* Aurora chat theme: bold pink, violet and blue blend with frosted bubbles. Light text, so always dark. */
+.screen[data-chat-theme='aurora'] {
+  --bg: #5a4bb8;
+  --surface: #4b3ea3;
+  --surface-2: rgb(255 255 255 / 18%);
+  --text: #ffffff;
+  --text-2: rgb(255 255 255 / 78%);
+  --border: rgb(255 255 255 / 30%);
+  --accent: #ffd1e3;
+  --accent-text: #3b2a7a;
+  --bubble-in: rgb(255 255 255 / 22%);
+  --bubble-in-text: #ffffff;
+  --bubble-out: #b06bf0;
+  --bubble-out-text: #ffffff;
+  color-scheme: dark;
+  color: var(--text);
+  background: radial-gradient(120% 70% at 0% 0%, #ff8fb1 0%, transparent 55%), radial-gradient(90% 60% at 100% 30%, #8b7bff 0%, transparent 60%), radial-gradient(100% 70% at 30% 100%, #4cc9f0 0%, transparent 60%), #6d5bd0;
+}
+.screen[data-chat-theme='aurora'] .topbar,
+.screen[data-chat-theme='aurora'] .composer,
+.screen[data-chat-theme='aurora'] .reply-preview {
+  background: rgb(255 255 255 / 14%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: rgb(255 255 255 / 20%);
+}
+.screen[data-chat-theme='aurora'] .composer textarea { background: rgb(255 255 255 / 20%); color: #ffffff; border-color: rgb(255 255 255 / 30%); }
+.screen[data-chat-theme='aurora'] .composer textarea::placeholder { color: rgb(255 255 255 / 75%); }
+.screen[data-chat-theme='aurora'] .msg-row.in .bubble:not(.jumbo) { border: 1px solid rgb(255 255 255 / 30%); box-shadow: none; }
+.screen[data-chat-theme='aurora'] .msg-row.out .bubble:not(.jumbo) {
+  background: linear-gradient(135deg, #ff6fa0, #9b6bff);
+  box-shadow: 0 4px 14px rgb(120 60 200 / 35%);
+}
+.screen[data-chat-theme='aurora'] .day-sep { width: fit-content; margin: 10px auto 4px; padding: 2px 10px; border-radius: 999px; background: rgb(255 255 255 / 20%); color: #ffffff; }
