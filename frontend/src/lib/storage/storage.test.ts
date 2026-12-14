@@ -1,28 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createVault } from '../crypto/vault';
 import { deleteDatabase, getDb } from './db';
-import { addTodo, ensureSeeded, listTodos, SEED_TASKS } from './decoy';
 import { SecureStore } from './secureStore';
 
 beforeEach(async () => {
   await deleteDatabase();
-});
-
-describe('decoy tasks', () => {
-  it('seeds a fixed list exactly once', async () => {
-    await ensureSeeded();
-    await ensureSeeded();
-    const first = await listTodos();
-    expect(first.map((t) => t.title)).toEqual(SEED_TASKS.map((t) => t.title));
-    await addTodo('my own task');
-    await ensureSeeded();
-    expect((await listTodos()).length).toBe(SEED_TASKS.length + 1);
-  });
-
-  it('decoy is identical across repeated reads (consistent across attempts)', async () => {
-    await ensureSeeded();
-    expect(await listTodos()).toEqual(await listTodos());
-  });
 });
 
 describe('secure store', () => {

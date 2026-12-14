@@ -1,4 +1,5 @@
 /** Settings (spec F11) and encrypted backup (F12). */
+import { LockButton } from '@/features/lock/LockButton';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import QRCode from 'qrcode';
 import { Avatar, Sheet, Toggle } from '@/components/ui';
@@ -9,7 +10,7 @@ import { UsernameForm } from './UsernameForm';
 import { isIOS, isStandalone } from '@/lib/platform';
 import { exportBackup } from '@/services/backup';
 import { disablePush, enablePush, pushUnavailableReason, sendTestPush } from '@/services/push';
-import { changePassword, getController, lock, wipeAll } from '@/services/session';
+import { changePassword, getController, wipeAll } from '@/services/session';
 import { useChat } from '@/state/chat';
 
 const AUTOLOCK_OPTIONS = [
@@ -51,9 +52,7 @@ export function SettingsScreen() {
     <>
       <header className="topbar">
         <h1>Settings</h1>
-        <button className="btn small secondary" onClick={lock}>
-          Lock
-        </button>
+        <LockButton />
       </header>
       <div className="scroll">
         <div className="content">
@@ -140,6 +139,7 @@ export function SettingsScreen() {
               </select>
             </label>
             <NotificationsRow />
+            <QuietScheduleRow />
             <button className="list-item" onClick={() => setPanel('blocked')}>
               <span className="grow">Blocked users</span>
               <span className="muted">{blocked.length}</span>
@@ -158,6 +158,7 @@ export function SettingsScreen() {
               Wipe all data on this device
             </button>
           </div>
+          <p className="tiny muted center">Animated emoji: Noto Emoji Animation by Google, CC BY 4.0.</p>
         </div>
       </div>
 
@@ -327,7 +328,7 @@ function BackupPanel({ onClose }: { onClose: () => void }) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `tasks-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `presencia-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
       onClose();
@@ -384,6 +385,74 @@ function WipePanel({ onClose }: { onClose: () => void }) {
   );
 }
 
+const SCHEDULE: { days: string; cells: Cell[] }[] = [
+  { days: 'Sun–Wed', cells: ['throttle', 'every', 'throttle', 'throttle'] },
+  { days: 'Thu', cells: ['throttle', 'every', 'silent', 'silent'] },
+  { days: 'Fri', cells: ['silent', 'silent', 'silent', 'silent'] },
+  { days: 'Sat', cells: ['silent', 'silent', 'silent', 'throttle'] },
+];
+type Cell = 'every' | 'throttle' | 'silent';
+const CELL_LABEL: Record<Cell, string> = { every: 'Every', throttle: '1 / 30 min', silent: 'Silent' };
+
+/** Opt-in weekly plan the server applies to pushes (Bangladesh time); the matrix is view-only. */
+function QuietScheduleRow() {
+  const me = useChat((s) => s.me);
+  const ctrl = getController();
+  const [error, setError] = useState<string | null>(null);
+  if (!me) return null;
+  const on = me.quietSchedule ?? false;
+  const toggle = (v: boolean) => {
+    setError(null);
+    ctrl.updateProfile({ quietSchedule: v }).catch((e: unknown) => setError(e instanceof Error ? e.message : 'Something went wrong.'));
+  };
+  return (
+    <div className="list-item" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
+      <div className="row">
+        <div className="grow">
+          Quiet schedule
+          <div className="tiny muted">Fewer notifications in the evening, at night and on weekends.</div>
+        </div>
+        <Toggle label="Quiet schedule" checked={on} onChange={toggle} />
+      </div>
+      {on && (
+        <>
+          <table className="schedule">
+            <thead>
+              <tr>
+                <th />
+                <th>00–10</th>
+                <th>10–19</th>
+                <th>19–20</th>
+                <th>20–24</th>
+              </tr>
+            </thead>
+            <tbody>
+              {SCHEDULE.map((r) => (
+                <tr key={r.days}>
+                  <th>{r.days}</th>
+                  {r.cells.map((c, i) => (
+                    <td key={i} className={c}>
+                      {CELL_LABEL[c]}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="tiny muted">
+            Bangladesh time. Every: one notification per message. 1 / 30 min: at most one per sender every half hour. Silent: none; messages still arrive.
+          </div>
+        </>
+      )}
+      {error && (
+        <div className="error-text" role="alert">
+          {error}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Spec F9: an explicit "Enable notifications" button (iOS requires a direct tap). Status is shown inline. */
 function NotificationsRow() {
   const enabled = useChat((s) => s.settings.notifications);
@@ -407,7 +476,7 @@ function NotificationsRow() {
       <div className="row">
         <div className="grow">
           Notifications
-          <div className="tiny muted">Shown as “You have a task pending.”</div>
+          <div className="tiny muted">Shown as a lunch, check-in or check-out reminder.</div>
         </div>
         <span className="small muted">{enabled ? 'On' : 'Off'}</span>
       </div>

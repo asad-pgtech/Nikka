@@ -7,6 +7,7 @@ export interface MeResponse {
   username?: string | null;
   discoverable: boolean;
   show_last_seen?: boolean;
+  quiet_schedule?: boolean;
 }
 import { api } from './http';
 
@@ -34,7 +35,7 @@ export const Api = {
     }),
 
   me: () => api<MeResponse>('/me'),
-  updateMe: (body: { display_name?: string; username?: string; discoverable?: boolean; show_last_seen?: boolean }) =>
+  updateMe: (body: { display_name?: string; username?: string; discoverable?: boolean; show_last_seen?: boolean; quiet_schedule?: boolean }) =>
     api<MeResponse>('/me', { method: 'PATCH', body }),
   deleteMe: () => api('/me', { method: 'DELETE', expect: 'none' }),
 

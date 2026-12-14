@@ -1,7 +1,7 @@
 # Architecture
 
 ```
- phone (installed PWA "Tasks")                         host machine on the LAN (Docker Compose)
+ phone (installed PWA "Presencia")                         host machine on the LAN (Docker Compose)
 ┌──────────────────────────────┐   HTTPS / WSS    ┌──────────┐   ┌────────────────────┐   ┌─────────┐
 │ React UI  ── zustand stores  │ ───────────────▶ │  Caddy   │──▶│ api (FastAPI, 1 w) │──▶│ MongoDB │
 │ services/  (controller,      │  <sub>.duckdns   │ TLS +    │   │ relay + directory  │   └─────────┘
@@ -32,7 +32,7 @@ state/      (zustand)        ── decrypted, in-memory only; reset() on lock
 services/   (use cases)      ── session (unlock/lock), controller (messaging, friends), media, push, backup, account
 lib/        (pure building blocks, no React)
    crypto/  code, identity, vault, aead, message, media
-   storage/ IndexedDB schema, decoy tasks, SecureStore (encrypted records)
+   storage/ IndexedDB schema, SecureStore (encrypted records)
    api/     REST client, WebSocket client
    media/   thumbnails, voice recording/transcoding
 sw.ts       service worker
@@ -76,10 +76,15 @@ overwritten. The safety number (contact info screen) lets people verify in perso
 
 ## Disguise and password gate
 
-* Manifest, title, icon, IndexedDB name and notifications all say "Tasks".
-* Default screen is a working, unencrypted to-do list seeded with a fixed set of tasks.
-* Long-press on the "Tasks" title opens a generic lock screen.
-* Wrong password → the same task list, no error. Both paths do the same KDF + unwrap + HKDF work
+* Manifest, title, icon and notifications all say "Presencia" (the IndexedDB name stays `tasks`).
+* Default screen is a working Presencia employee app: sign in with a Presencia account, mark
+  attendance (IP or geolocation check-in/out, late/early reasons), attendance history, a leave
+  calendar (balances, own requests, apply) and a holiday calendar. The browser can't call
+  Presencia directly (its CORS list is fixed), so `/api/presencia/*` relays an allowlist of
+  employee endpoints statelessly (`backend/app/services/presencia.py`); Presencia tokens live in
+  plaintext IndexedDB meta on the device. IP-based check-in sees the relay host's public IP.
+* Long-press on the "Presencia" title opens a generic lock screen.
+* Wrong password → back to the Presencia screen, no error. Both paths do the same KDF + unwrap + HKDF work
   and are padded to the same floor (`UNLOCK_FLOOR_MS`) before the screen changes; the slower
   "open vault" work happens after the transition. Covered by `frontend/src/services/session.test.ts`.
 * Auto-lock on `visibilitychange`/`pagehide` and after idle (default 2 min). Locking stops the
@@ -98,11 +103,8 @@ overwritten. The safety number (contact info screen) lets people verify in perso
 ## Push
 
 The server sends `{"ref": "<random>"}` only to subscriptions of users with **no** open socket.
-The service worker shows "Tasks — "<random open decoy task>" is due today." (falls back to
-"You have a task pending."; tag `tasks`). It reads only the plaintext decoy list. The task list shows
-cosmetic due dates that are never stored (random per page load, or the date picked when adding);
-after a notification tap, the task it named shows as due today. Tapping opens the
-**task list** (deliberate deviation from spec F9, which opened the lock screen: the owner prefers the
+The service worker shows "Presencia" with a time-of-day reminder (lunch vote / check-in / check-out) (tag `presencia`). Tapping opens
+the **Presencia screen** (deliberate deviation from spec F9, which opened the lock screen: the owner prefers the
 disguise screen). The ref is kept in memory; when the user unlocks via the usual long-press, the
 client syncs, maps ref → conversation from its encrypted ref table, and opens it. Wrong password or
 cancelling the lock screen discards the ref.

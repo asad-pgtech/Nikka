@@ -61,6 +61,7 @@ def test_session_requires_valid_signature_and_single_use_nonce(client: TestClien
         "username": None,
         "discoverable": True,
         "show_last_seen": True,
+        "quiet_schedule": False,
     }
     assert client.get("/api/me").status_code == 401
     assert client.get("/api/me", headers={"Authorization": "Bearer v1.x.1.y"}).status_code == 401

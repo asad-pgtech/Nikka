@@ -14,6 +14,11 @@ export function formatDay(ts: number): string {
 
 export function formatLastSeen(ts: number, now = Date.now()): string {
   if (now - ts < 60_000) return 'last seen just now';
+  return `last seen ${formatWhen(ts, now)}`;
+}
+
+/** "today at 10:42", "yesterday at 23:00" or "Wed, Jan 1 at 09:05". */
+export function formatWhen(ts: number, now = Date.now()): string {
   const d = new Date(ts);
   const today = new Date(now);
   const yesterday = new Date(now);
@@ -24,7 +29,7 @@ export function formatLastSeen(ts: number, now = Date.now()): string {
       : d.toDateString() === yesterday.toDateString()
         ? 'yesterday'
         : d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
-  return `last seen ${when} at ${formatTime(ts)}`;
+  return `${when} at ${formatTime(ts)}`;
 }
 
 export function formatListTime(ts: number): string {

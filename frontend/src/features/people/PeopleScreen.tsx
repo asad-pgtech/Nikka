@@ -1,4 +1,5 @@
 /** People on the network (F4), find by code or username (F5) and friend requests (F6). */
+import { LockButton } from '@/features/lock/LockButton';
 import { useState, type FormEvent } from 'react';
 import { Avatar } from '@/components/ui';
 import type { Friend, PublicUser } from '@/domain/types';
@@ -111,6 +112,7 @@ export function PeopleScreen() {
     <>
       <header className="topbar">
         <h1>People</h1>
+        <LockButton />
       </header>
       <div className="scroll">
         <div className="content">

@@ -1,12 +1,14 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
+import { emojiOnly } from '@/domain/emojiEffects';
 import { shownReactions, type ChatMessage } from '@/domain/types';
 import { useLongPress } from '@/hooks/useLongPress';
 import { useSwipeReply } from '@/hooks/useSwipeReply';
 import { downloadMedia, mediaUrl } from '@/services/media';
 import { getController } from '@/services/session';
 import { useChat } from '@/state/chat';
-import { formatBytes, formatDuration, formatTime } from './format';
+import { BigEmoji } from './BigEmoji';
+import { formatBytes, formatDuration, formatTime, formatWhen } from './format';
 
 interface Props {
   msg: ChatMessage;
@@ -17,8 +19,27 @@ interface Props {
   onRetry: () => void;
 }
 
+/** Scroll the conversation to a message and flash it so it is easy to spot. */
+function jumpTo(id: string) {
+  const row = document.querySelector<HTMLElement>(`.msg-row[data-id="${CSS.escape(id)}"]`);
+  if (!row) return;
+  const smooth = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  row.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
+  row.classList.remove('flash');
+  void row.offsetWidth; // restart the animation on repeated taps
+  row.classList.add('flash');
+  row.addEventListener('animationend', () => row.classList.remove('flash'), { once: true });
+}
+
 export const MessageBubble = memo(function MessageBubble({ msg, replied, onActions, onReply, onRetry }: Props) {
   const longPress = useLongPress(onActions, 500);
+  const [showInfo, setShowInfo] = useState(false);
+  // Tap an outgoing bubble to toggle when it was seen; taps on controls inside it are left alone.
+  const onTap = (e: React.MouseEvent) => {
+    if (msg.dir !== 'out' || msg.deleted) return;
+    if ((e.target as HTMLElement).closest('button, a, audio, video')) return;
+    setShowInfo((v) => !v);
+  };
   const hintRef = useRef<HTMLSpanElement>(null);
   const onProgress = useCallback((p: number) => {
     const el = hintRef.current;
@@ -33,6 +54,7 @@ export const MessageBubble = memo(function MessageBubble({ msg, replied, onActio
     onProgress,
   );
   const reactions = msg.deleted ? [] : shownReactions(msg);
+  const big = msg.kind === 'text' && !msg.deleted ? emojiOnly(msg.body) : null;
   if (msg.kind === 'notice') {
     return (
       <div className="notice" role="note">
@@ -41,26 +63,44 @@ export const MessageBubble = memo(function MessageBubble({ msg, replied, onActio
     );
   }
   return (
-    <div className={`msg-row ${msg.dir}`} {...swipe.handlers}>
+    <div className={`msg-row ${msg.dir}`} data-id={msg.id} {...swipe.handlers}>
       {onReply && !msg.deleted && (
         <span className="swipe-hint" ref={hintRef} aria-hidden="true">
           <Icon name="reply" size={18} />
         </span>
       )}
       <div
-        className={`bubble${msg.deleted ? ' deleted' : ''}${reactions.length ? ' has-reactions' : ''}`}
+        className={`bubble${msg.deleted ? ' deleted' : ''}${big ? ' jumbo' : ''}${reactions.length ? ' has-reactions' : ''}`}
         ref={swipe.ref}
         {...longPress}
+        onClick={onTap}
       >
         {replied && (
-          <div className="reply">{replied.deleted ? 'Deleted message' : (replied.body ?? replied.caption ?? 'Attachment')}</div>
+          <div
+            className="reply"
+            role="button"
+            tabIndex={0}
+            aria-label="Go to replied message"
+            onClick={(e) => {
+              e.stopPropagation();
+              jumpTo(replied.id);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                jumpTo(replied.id);
+              }
+            }}
+          >
+            {replied.deleted ? 'Deleted message' : (replied.body ?? replied.caption ?? 'Attachment')}
+          </div>
         )}
         {msg.deleted ? (
           'This message was deleted'
         ) : (
           <>
             {msg.media && <MediaContent msg={msg} />}
-            {msg.kind === 'text' && msg.body}
+            {big ? <BigEmoji items={big} /> : msg.kind === 'text' && msg.body}
             {msg.caption && <div>{msg.caption}</div>}
           </>
         )}
@@ -80,9 +120,18 @@ export const MessageBubble = memo(function MessageBubble({ msg, replied, onActio
           </button>
         )}
       </div>
+      {showInfo && <div className="seen-info">{seenText(msg)}</div>}
     </div>
   );
 });
+
+function seenText(msg: ChatMessage): string {
+  if (msg.status === 'read') return msg.readAt ? `Seen ${formatWhen(msg.readAt)}` : 'Seen';
+  if (msg.status === 'delivered') return msg.deliveredAt ? `Delivered ${formatWhen(msg.deliveredAt)} · not seen yet` : 'Delivered · not seen yet';
+  if (msg.status === 'failed') return 'Not sent';
+  if (msg.status === 'sending') return 'Sending…';
+  return 'Sent · not seen yet';
+}
 
 function StatusIcon({ msg, onRetry }: { msg: ChatMessage; onRetry: () => void }) {
   switch (msg.status) {

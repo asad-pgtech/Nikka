@@ -96,7 +96,7 @@ function InstallGuide({ onContinue }: { onContinue: () => void }) {
           <ol style={{ margin: 0, paddingLeft: 20 }}>
             <li>Tap the <strong>Share</strong> button in Safari.</li>
             <li>Choose <strong>Add to Home Screen</strong>.</li>
-            <li>Open <strong>Tasks</strong> from your Home Screen and continue there.</li>
+            <li>Open <strong>Presencia</strong> from your Home Screen and continue there.</li>
           </ol>
           <p className="small muted" style={{ margin: 0 }}>
             Notifications and reliable storage need the Home Screen install (iOS 16.4 or later).
@@ -277,7 +277,7 @@ function Done({ code }: { code: string }) {
       <button className="btn secondary" onClick={() => void copy()}>
         {copied ? 'Copied' : 'Copy code'}
       </button>
-      <button className="btn block" onClick={() => setPhase('tasks')}>
+      <button className="btn block" onClick={() => setPhase('presencia')}>
         Continue
       </button>
     </div>

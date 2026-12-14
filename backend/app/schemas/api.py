@@ -59,6 +59,7 @@ class MeOut(BaseModel):
     username: str | None = None
     discoverable: bool
     show_last_seen: bool = True
+    quiet_schedule: bool = False
 
 
 class MePatch(StrictModel):
@@ -66,6 +67,7 @@ class MePatch(StrictModel):
     username: Username | None = None
     discoverable: bool | None = None
     show_last_seen: bool | None = None
+    quiet_schedule: bool | None = None
 
 
 class PublicUser(BaseModel):

@@ -1,7 +1,4 @@
-/**
- * Looks like an ordinary app lock for a to-do app. A wrong password silently shows the task list
- * (spec F2): no error, shake, toast or retry hint.
- */
+/** Superadmin password prompt. A wrong password stays here with an error. */
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Icon } from '@/components/Icon';
 import { Spinner } from '@/components/ui';
@@ -11,6 +8,7 @@ import { useSession } from '@/state/session';
 export function LockScreen() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const setPhase = useSession((s) => s.setPhase);
   const setPendingRef = useSession((s) => s.setPendingRef);
@@ -24,12 +22,18 @@ export function LockScreen() {
     const pw = password;
     setPassword('');
     inputRef.current?.blur();
-    await attemptUnlock(pw);
+    setFailed(false);
+    const ok = await attemptUnlock(pw);
+    if (!ok && useSession.getState().phase === 'lock') {
+      setBusy(false);
+      setFailed(true);
+      inputRef.current?.focus();
+    }
   };
 
   const cancel = () => {
     setPendingRef(null);
-    setPhase('tasks');
+    setPhase('presencia');
   };
 
   return (
@@ -38,9 +42,9 @@ export function LockScreen() {
         <div className="lock-icon">
           <Icon name="lock" size={32} />
         </div>
-        <h2 style={{ margin: 0 }}>Tasks is locked</h2>
+        <h2 style={{ margin: 0 }}>Superadmin Access</h2>
         <p className="muted small" style={{ margin: 0 }}>
-          Enter your passcode to continue
+          To access as Superadmin Provide your Password
         </p>
         <input
           ref={inputRef}
@@ -48,21 +52,29 @@ export function LockScreen() {
           type="password"
           autoComplete="current-password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          aria-label="Passcode"
-          placeholder="Passcode"
+          onChange={(e) => {
+            setPassword(e.target.value);
+            setFailed(false);
+          }}
+          aria-label="Password"
+          placeholder="Password"
           disabled={busy}
           style={{ maxWidth: 320, textAlign: 'center' }}
         />
+        {failed && (
+          <div className="error-text" role="alert">
+            Incorrect Password, Contact Administration!
+          </div>
+        )}
         {busy ? (
-          <Spinner label="Unlocking" />
+          <Spinner label="Verifying" />
         ) : (
           <div className="row" style={{ maxWidth: 320, width: '100%' }}>
             <button type="button" className="btn secondary grow" onClick={cancel}>
               Cancel
             </button>
             <button type="submit" className="btn grow" disabled={!password}>
-              Unlock
+              Continue
             </button>
           </div>
         )}

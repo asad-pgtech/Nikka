@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { LockButton } from '@/features/lock/LockButton';
 import { Avatar } from '@/components/ui';
 import { contactName } from '@/domain/types';
 import { getController } from '@/services/session';
@@ -25,6 +26,7 @@ export function ChatList({ onFindPeople }: { onFindPeople: () => void }) {
     <>
       <header className="topbar">
         <h1>Chats</h1>
+        <LockButton />
       </header>
       <div className="scroll">
         <div className="content">

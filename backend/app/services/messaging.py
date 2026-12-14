@@ -15,9 +15,11 @@ from app.core.clock import to_ms, utcnow
 from app.core.config import Settings
 from app.core.security import b64d, is_valid_code, normalize_code, random_token
 from app.repositories.queue import QueueRepository
+from app.repositories.users import UserRepository
 from app.services.connections import Connection, ConnectionManager
 from app.services.friends import FriendService
 from app.services.push import PushService
+from app.services.quiet_schedule import QuietGate
 
 log = logging.getLogger(__name__)
 
@@ -72,12 +74,15 @@ class MessagingService:
         friends: FriendService,
         manager: ConnectionManager,
         push: PushService,
+        users: UserRepository,
     ) -> None:
         self._settings = settings
         self._queue = queue
         self._friends = friends
         self._manager = manager
         self._push = push
+        self._users = users
+        self._quiet = QuietGate()
 
     async def handle(self, conn: Connection, frame: dict[str, Any]) -> None:
         kind = frame.get("type")
@@ -144,8 +149,10 @@ class MessagingService:
                 "delivered": False,
             }
         )
+        # Read the recipient's schedule setting before acking, so the push decision below is synchronous.
+        quiet = not silent and await self._quiet_on(to)
         await conn.send({"type": "sent", "id": msg_id, "ts": to_ms(doc["created_at"])})
-        await self._deliver(doc, push=not silent)
+        await self._deliver(doc, push=not silent, quiet=quiet)
 
     async def _ack(self, conn: Connection, frame: dict[str, Any]) -> None:
         qids = frame.get("qids")
@@ -201,9 +208,13 @@ class MessagingService:
             await self._manager.send_to(to, {"type": "typing", "from": conn.code, "active": active})
 
     # --- delivery -----------------------------------------------------------------
-    async def _deliver(self, doc: dict[str, Any], push: bool) -> None:
+    async def _deliver(self, doc: dict[str, Any], push: bool, quiet: bool = False) -> None:
         to = doc["to"]
         if self._manager.is_online(to):
             await self._manager.send_to(to, {"type": "item", "item": serialize_item(doc)})
-        elif push:
+        elif push and (not quiet or self._quiet.allow(to, doc["from"], utcnow())):
             self._push.notify(to, doc["ref"])
+
+    async def _quiet_on(self, code: str) -> bool:
+        user = await self._users.get(code)
+        return bool(user and user.get("quiet_schedule", False))

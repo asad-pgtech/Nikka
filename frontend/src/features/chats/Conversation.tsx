@@ -1,4 +1,6 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { effectFor, emojiOnly } from '@/domain/emojiEffects';
+import { LockButton } from '@/features/lock/LockButton';
 import { Icon } from '@/components/Icon';
 import { Avatar, Sheet, TopBar } from '@/components/ui';
 import { cleanNickname, contactName, NICKNAME_MAX, QUICK_REACTIONS, type ChatMessage } from '@/domain/types';
@@ -9,8 +11,12 @@ import { uploadAndDispatch } from '@/services/media';
 import { getController } from '@/services/session';
 import { useChat } from '@/state/chat';
 import { Composer } from './Composer';
+import { EmojiEffects, type Fx } from './EmojiEffects';
 import { MessageBubble } from './MessageBubble';
 import { formatDay, formatLastSeen } from './format';
+
+/** At most this many emoji effects play at once; older ones are dropped. */
+const MAX_EFFECTS = 2;
 
 export function Conversation({ peer }: { peer: string }) {
   const contact = useChat((s) => s.contacts[peer]);
@@ -31,6 +37,29 @@ export function Conversation({ peer }: { peer: string }) {
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages?.length, typing]);
+
+  // Emoji effects: only for messages that arrive after the conversation opened, never for history.
+  const [effects, setEffects] = useState<Fx[]>([]);
+  const seen = useRef<{ peer: string; ids: Set<string> } | null>(null);
+  useEffect(() => {
+    if (messages === undefined) return;
+    if (seen.current?.peer !== peer) {
+      seen.current = { peer, ids: new Set(messages.map((m) => m.id)) };
+      setEffects([]);
+      return;
+    }
+    const fresh: Fx[] = [];
+    for (const m of messages) {
+      if (seen.current.ids.has(m.id)) continue;
+      seen.current.ids.add(m.id);
+      const emoji = m.kind === 'text' && !m.deleted ? emojiOnly(m.body) : null;
+      if (emoji) fresh.push({ id: m.id, emoji: emoji[0], kind: effectFor(emoji[0]) });
+    }
+    if (fresh.length && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setEffects((cur) => [...cur, ...fresh].slice(-MAX_EFFECTS));
+    }
+  }, [messages, peer]);
+  const effectDone = useCallback((id: string) => setEffects((cur) => cur.filter((f) => f.id !== id)), []);
 
   // Send read receipts while the conversation is visible.
   useEffect(() => {
@@ -70,6 +99,7 @@ export function Conversation({ peer }: { peer: string }) {
             </div>
           </button>
         }
+        right={<LockButton compact />}
       />
       <div className="messages" ref={listRef} role="log" aria-live="polite">
         {messages === undefined && <p className="muted center">Loading…</p>}
@@ -101,6 +131,7 @@ export function Conversation({ peer }: { peer: string }) {
           {blocked ? 'You blocked this contact.' : 'You can no longer message this contact.'}
         </div>
       )}
+      <EmojiEffects queue={effects} onDone={effectDone} />
 
       {actionsFor && (
         <Sheet onClose={() => setActionsFor(null)}>

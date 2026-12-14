@@ -71,8 +71,8 @@ Server verifies `ts` is within ±10 minutes of server time. Clients re-verify si
 ### Authenticated
 | Method | Path | Body | Response |
 |---|---|---|---|
-| GET | `/api/me` | – | `{"code","display_name","username","discoverable","show_last_seen"}` (`username` null until chosen) |
-| PATCH | `/api/me` | `{"display_name"?,"username"?,"discoverable"?,"show_last_seen"?}` | same as GET. Username in use → `409 username_taken`. |
+| GET | `/api/me` | – | `{"code","display_name","username","discoverable","show_last_seen","quiet_schedule"}` (`username` null until chosen) |
+| PATCH | `/api/me` | `{"display_name"?,"username"?,"discoverable"?,"show_last_seen"?,"quiet_schedule"?}` | same as GET. `quiet_schedule` (default false) limits pushes by a fixed weekly plan in Bangladesh time; see `backend/app/services/quiet_schedule.py`. Username in use → `409 username_taken`. |
 | DELETE | `/api/me` | – | `204`, removes user, friendships, queue, media, push subs |
 | GET | `/api/users/{query}` | – | `PublicUser` = `{"code","display_name","username","identity_key","agreement_key","agreement_key_sig"}`; `404 not_found` if missing **or** a block exists either way. Rate-limited (`429 rate_limited`). `query` is an exact code, or an exact username (`name` or `@name`); a bare query that is a valid code is tried as a code first. |
 | GET | `/api/friends` | – | `{"friends":[Friend]}` |
@@ -153,7 +153,14 @@ Nothing else is accepted before `ready`.
 Limits: binary frames → `invalid`; oversize frame → `payload_too_large` then close `1009`; ≤ 30 frames/s per socket (burst 60) else `rate_limited`. JSON REST bodies > 64 KB → `413`.
 
 ### Push payload
-JSON `{"ref":"b64"}` only. The service worker always shows title `Tasks`, body `You have a task pending.`, tag `tasks`.
+JSON `{"ref":"b64"}` only. The service worker always shows title `Presencia`, body by the phone's local time (00:00–09:00 lunch vote, 09:01–19:30 check-in, 19:31–23:59 check-out reminder; `frontend/src/lib/notify/reminder.ts`), tag `presencia`.
+
+## Presencia relay
+
+`GET|POST /api/presencia/{path}` forwards to `PRESENCIA_BASE_URL/api/{path}` with the caller's
+`Authorization` header, query string and JSON body, and returns Presencia's status and body as-is.
+Only the employee endpoints in `ALLOWED` (`backend/app/services/presencia.py`) pass; others → `404`.
+No auth of our own, nothing stored or logged. Upstream down → `502 presencia_unreachable`.
 
 ## Usernames
 
