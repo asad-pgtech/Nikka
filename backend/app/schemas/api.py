@@ -62,13 +62,23 @@ class NotifySlots(StrictModel):
     day: NotifyMode
 
 
+class NotifySchedule(StrictModel):
+    sun: NotifySlots
+    mon: NotifySlots
+    tue: NotifySlots
+    wed: NotifySlots
+    thu: NotifySlots
+    fri: NotifySlots
+    sat: NotifySlots
+
+
 class MeOut(BaseModel):
     code: str
     display_name: str
     username: str | None = None
     discoverable: bool
     show_last_seen: bool = True
-    notify_slots: NotifySlots
+    notify_schedule: NotifySchedule
 
 
 class MePatch(StrictModel):
@@ -76,7 +86,7 @@ class MePatch(StrictModel):
     username: Username | None = None
     discoverable: bool | None = None
     show_last_seen: bool | None = None
-    notify_slots: NotifySlots | None = None
+    notify_schedule: NotifySchedule | None = None
 
 
 class PublicUser(BaseModel):

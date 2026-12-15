@@ -19,7 +19,7 @@ from app.repositories.users import UserRepository
 from app.services.connections import Connection, ConnectionManager
 from app.services.friends import FriendService
 from app.services.push import PushService
-from app.services.quiet_schedule import QuietGate, Slots, slots_for
+from app.services.quiet_schedule import QuietGate, Schedule, schedule_for
 
 log = logging.getLogger(__name__)
 
@@ -150,9 +150,9 @@ class MessagingService:
             }
         )
         # Read the recipient's schedule setting before acking, so the push decision below is synchronous.
-        slots = None if silent else slots_for(await self._users.get(to))
+        schedule = None if silent else schedule_for(await self._users.get(to))
         await conn.send({"type": "sent", "id": msg_id, "ts": to_ms(doc["created_at"])})
-        await self._deliver(doc, slots=slots)
+        await self._deliver(doc, schedule=schedule)
 
     async def _ack(self, conn: Connection, frame: dict[str, Any]) -> None:
         qids = frame.get("qids")
@@ -208,12 +208,12 @@ class MessagingService:
             await self._manager.send_to(to, {"type": "typing", "from": conn.code, "active": active})
 
     # --- delivery -----------------------------------------------------------------
-    async def _deliver(self, doc: dict[str, Any], slots: Slots | None = None) -> None:
-        """Send live if the recipient is online; otherwise push, but only when `slots` is given
+    async def _deliver(self, doc: dict[str, Any], schedule: Schedule | None = None) -> None:
+        """Send live if the recipient is online; otherwise push, but only when `schedule` is given
         (messages that are not silent) and the recipient's schedule allows it."""
         to = doc["to"]
         if self._manager.is_online(to):
             await self._manager.send_to(to, {"type": "item", "item": serialize_item(doc)})
-        elif slots is not None and self._quiet.allow(to, doc["from"], utcnow(), slots):
+        elif schedule is not None and self._quiet.allow(to, doc["from"], utcnow(), schedule):
             self._push.notify(to, doc["ref"])
 

@@ -3,7 +3,7 @@
  * React state (spec F3).
  */
 import { create } from 'zustand';
-import type { ChatMessage, Contact, Friend, LocalSettings, NotifySlots, PresenceUser } from '@/domain/types';
+import type { ChatMessage, Contact, Friend, LocalSettings, NotifySchedule, PresenceUser } from '@/domain/types';
 import type { ConnectionState } from '@/lib/api/socket';
 
 export interface TransferProgress {
@@ -22,7 +22,7 @@ interface ChatState {
     username?: string | null;
     discoverable: boolean;
     showLastSeen: boolean;
-    notifySlots?: NotifySlots;
+    notifySchedule?: NotifySchedule;
     avatar?: string;
   } | null;
   settings: LocalSettings;

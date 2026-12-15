@@ -165,3 +165,5 @@ export interface NotifySlots {
   night: NotifyMode;
   day: NotifyMode;
 }
+export type NotifyDay = 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat';
+export type NotifySchedule = Record<NotifyDay, NotifySlots>;

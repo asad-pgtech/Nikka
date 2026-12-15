@@ -4,7 +4,7 @@
 Replace the fixed, opt-in weekly quiet schedule with one each user sets for themselves in Settings.
 
 ## Rules
-- Three daily slots, Bangladesh time (UTC+6), the same every day (no weekday/weekend differences):
+- A 7 × 3 grid: every weekday (Sun–Sat) has three slots, Bangladesh time (UTC+6). Revised after the first build: the user wants per-day settings.
   - evening 19:00–24:00, night 00:00–10:00, day 10:00–19:00.
 - Each slot is one of:
   - `off`: no push.
@@ -17,15 +17,15 @@ Replace the fixed, opt-in weekly quiet schedule with one each user sets for them
 - Client-side filtering in the service worker: rejected; iOS requires every push to show a notification, so the server must not send it.
 
 ## Design
-- User doc: `notify_slots: {evening, night, day}`. The old `quiet_schedule` boolean is dropped from the API.
-- Defaults (builder's call): missing `notify_slots` → derived from the old flag: `quiet_schedule: true` → evening/night `throttle`, day `normal`; otherwise all `normal` (same behavior each user has today).
-- `quiet_schedule.py`: `slot_at(now)` → slot name; `QuietGate.allow(to, sender, now, slots)` applies the slot's mode.
-- `messaging.py`: reads the recipient's slots instead of the boolean; always runs the gate.
-- API: `GET /me` returns `notify_slots`; `PATCH /me` accepts a full `notify_slots` object, values validated.
-- Settings: three rows, each a segmented control Off / Throttle / Normal, replacing the toggle and read-only matrix.
+- User doc: `notify_schedule: {sun..sat: {evening, night, day}}`. The old `quiet_schedule` boolean is dropped from the API.
+- Defaults (builder's call): missing `notify_schedule` → old flag `quiet_schedule: true` maps to the old weekly plan; otherwise all `normal`.
+- `quiet_schedule.py`: `slot_at(now)` → (day, slot); `QuietGate.allow(to, sender, now, schedule)` applies that cell's mode.
+- `messaging.py`: reads the recipient's schedule instead of the boolean; always runs the gate.
+- API: `GET /me` returns `notify_schedule`; `PATCH /me` accepts a full `notify_schedule` (all 7 days), values validated.
+- Settings: editable matrix (days × slots); tapping a cell cycles Off → Throttle → Normal.
 
 ## Non-goals
-Per-weekday settings, per-friend settings, user-chosen time zone or slot boundaries, changing notification text.
+Per-friend settings, user-chosen time zone or slot boundaries, changing notification text.
 
 ## Tests
-Minimal: slot boundaries + gate modes; API validation of `notify_slots`.
+Minimal: slot boundaries + gate modes; API validation of `notify_schedule`.

@@ -10,7 +10,7 @@ import {
   type Contact,
   type Friend,
   type LocalSettings,
-  type NotifySlots,
+  type NotifySchedule,
   type QueueItem,
   type ServerConfig,
 } from '@/domain/types';
@@ -735,7 +735,7 @@ export class ChatController {
         username: res.username ?? null,
         discoverable: res.discoverable,
         showLastSeen: res.show_last_seen ?? true,
-        notifySlots: res.notify_slots,
+        notifySchedule: res.notify_schedule,
         avatar: this.avatar.url ?? undefined,
       },
     });
@@ -799,14 +799,14 @@ export class ChatController {
     username?: string;
     discoverable?: boolean;
     showLastSeen?: boolean;
-    notifySlots?: NotifySlots;
+    notifySchedule?: NotifySchedule;
   }): Promise<void> {
     const res = await Api.updateMe({
       display_name: patch.displayName,
       username: patch.username,
       discoverable: patch.discoverable,
       show_last_seen: patch.showLastSeen,
-      notify_slots: patch.notifySlots,
+      notify_schedule: patch.notifySchedule,
     });
     this.setMe(res);
     if (patch.showLastSeen !== undefined) await this.refreshFriends(); // visibility is reciprocal

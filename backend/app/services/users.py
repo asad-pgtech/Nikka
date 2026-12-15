@@ -12,7 +12,7 @@ from app.core.security import akey_message, b64d, derive_code, verify_ed25519
 from app.repositories.friendships import FriendshipRepository
 from app.repositories.users import UserRepository
 from app.schemas.api import MePatch, RegisterIn
-from app.services.quiet_schedule import slots_for
+from app.services.quiet_schedule import schedule_for
 from app.services.rate_limit import SlidingWindowLimiter
 
 log = logging.getLogger(__name__)
@@ -92,7 +92,7 @@ class UserService:
             "username": doc.get("username"),
             "discoverable": doc["discoverable"],
             "show_last_seen": shows_last_seen(doc),
-            "notify_slots": slots_for(doc),
+            "notify_schedule": schedule_for(doc),
         }
 
     async def update_me(self, code: str, patch: MePatch) -> dict[str, Any]:
