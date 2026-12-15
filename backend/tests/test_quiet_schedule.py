@@ -2,31 +2,42 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 
-from app.services.quiet_schedule import BD_TZ, QuietGate, mode_at
+from app.services.quiet_schedule import BD_TZ, QuietGate, slot_at, slots_for
 
 
-def bd(day: int, hour: int, minute: int = 0) -> datetime:
-    """2026-12-13 is a Sunday; `day` counts from it (0 = Sun ... 6 = Sat)."""
-    return datetime(2026, 12, 13 + day, hour, minute, tzinfo=BD_TZ)
+def bd(hour: int, minute: int = 0, day: int = 13) -> datetime:
+    return datetime(2026, 12, day, hour, minute, tzinfo=BD_TZ)
 
 
-def test_weekly_matrix() -> None:
-    assert mode_at(bd(0, 9, 59)) == "throttle"  # Sun morning
-    assert mode_at(bd(0, 10)) == "every"
-    assert mode_at(bd(2, 18, 59)) == "every"
-    assert mode_at(bd(2, 19)) == "throttle"  # Sun–Wed 19:00–19:59
-    assert mode_at(bd(4, 9)) == "throttle"  # Wed night into Thu
-    assert mode_at(bd(4, 18, 59)) == "every"
-    assert mode_at(bd(4, 19)) == "silent"  # Thu 19:00
-    assert mode_at(bd(5, 12)) == "silent"  # Fri
-    assert mode_at(bd(6, 19, 59)) == "silent"  # Sat
-    assert mode_at(bd(6, 20)) == "throttle"
+ALL = {"evening": "normal", "night": "normal", "day": "normal"}
 
 
-def test_throttle_is_per_sender_without_catch_up() -> None:
-    gate, t = QuietGate(), bd(0, 21)
-    assert gate.allow("ME", "A", t)
-    assert not gate.allow("ME", "A", t + timedelta(minutes=29))
-    assert gate.allow("ME", "B", t + timedelta(minutes=5))  # other sender has its own window
-    assert gate.allow("ME", "A", t + timedelta(minutes=30))
-    assert not gate.allow("ME", "A", bd(5, 12))  # silent
+def test_slot_boundaries() -> None:
+    assert slot_at(bd(0)) == "night"
+    assert slot_at(bd(9, 59)) == "night"
+    assert slot_at(bd(10)) == "day"
+    assert slot_at(bd(18, 59)) == "day"
+    assert slot_at(bd(19)) == "evening"
+    assert slot_at(bd(23, 59)) == "evening"
+
+
+def test_modes() -> None:
+    gate, t = QuietGate(), bd(21)
+    off = {**ALL, "evening": "off"}
+    assert not gate.allow("ME", "A", t, off)
+    assert gate.allow("ME", "A", t, ALL)
+    assert gate.allow("ME", "A", t + timedelta(minutes=1), ALL)  # normal: every message
+
+    throttle = {**ALL, "evening": "throttle"}
+    assert gate.allow("ME", "A", t, throttle)
+    assert not gate.allow("ME", "A", t + timedelta(minutes=29), throttle)
+    assert gate.allow("ME", "B", t + timedelta(minutes=5), throttle)  # other sender has its own window
+    assert gate.allow("ME", "A", t + timedelta(minutes=30), throttle)
+
+
+def test_legacy_defaults() -> None:
+    assert slots_for(None) == ALL
+    assert slots_for({"quiet_schedule": False}) == ALL
+    assert slots_for({"quiet_schedule": True}) == {"evening": "throttle", "night": "throttle", "day": "normal"}
+    stored = {"evening": "off", "night": "off", "day": "throttle"}
+    assert slots_for({"quiet_schedule": True, "notify_slots": stored}) == stored

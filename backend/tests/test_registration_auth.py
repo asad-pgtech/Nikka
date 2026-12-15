@@ -61,8 +61,12 @@ def test_session_requires_valid_signature_and_single_use_nonce(client: TestClien
         "username": None,
         "discoverable": True,
         "show_last_seen": True,
-        "quiet_schedule": False,
+        "notify_slots": {"evening": "normal", "night": "normal", "day": "normal"},
     }
+    slots = {"evening": "off", "night": "throttle", "day": "normal"}
+    assert a.patch("/api/me", json={"notify_slots": slots}).json()["notify_slots"] == slots
+    assert a.patch("/api/me", json={"notify_slots": {**slots, "day": "loud"}}).status_code == 422
+    assert a.patch("/api/me", json={"notify_slots": {"evening": "off", "night": "off"}}).status_code == 422
     assert client.get("/api/me").status_code == 401
     assert client.get("/api/me", headers={"Authorization": "Bearer v1.x.1.y"}).status_code == 401
 
