@@ -157,3 +157,13 @@ export interface ServerConfig {
   media_ttl_days: number;
   vapid_public_key: string | null;
 }
+
+/** Push mode per daily slot (Bangladesh time): evening 19–24, night 0–10, day 10–19. */
+export type NotifyMode = 'off' | 'throttle' | 'normal';
+export interface NotifySlots {
+  evening: NotifyMode;
+  night: NotifyMode;
+  day: NotifyMode;
+}
+export type NotifyDay = 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat';
+export type NotifySchedule = Record<NotifyDay, NotifySlots>;

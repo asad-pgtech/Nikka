@@ -13,6 +13,7 @@ import { exportBackup } from '@/services/backup';
 import { disablePush, enablePush, pushUnavailableReason, sendTestPush } from '@/services/push';
 import { changePassword, getController, wipeAll } from '@/services/session';
 import { useChat } from '@/state/chat';
+import type { NotifyDay, NotifyMode, NotifySchedule, NotifySlots } from '@/domain/types';
 
 const AUTOLOCK_OPTIONS = [
   { v: 30, label: '30 seconds' },
@@ -145,7 +146,7 @@ export function SettingsScreen() {
               </select>
             </label>
             <NotificationsRow />
-            <QuietScheduleRow />
+            <NotificationScheduleRow />
             <button className="list-item" onClick={() => setPanel('blocked')}>
               <span className="grow">Blocked users</span>
               <span className="muted">{blocked.length}</span>
@@ -391,65 +392,74 @@ function WipePanel({ onClose }: { onClose: () => void }) {
   );
 }
 
-const SCHEDULE: { days: string; cells: Cell[] }[] = [
-  { days: 'Sun–Wed', cells: ['throttle', 'every', 'throttle', 'throttle'] },
-  { days: 'Thu', cells: ['throttle', 'every', 'silent', 'silent'] },
-  { days: 'Fri', cells: ['silent', 'silent', 'silent', 'silent'] },
-  { days: 'Sat', cells: ['silent', 'silent', 'silent', 'throttle'] },
+const SLOT_COLS: { slot: keyof NotifySlots; label: string }[] = [
+  { slot: 'evening', label: '7 PM–12 AM' },
+  { slot: 'night', label: '12–10 AM' },
+  { slot: 'day', label: '10 AM–7 PM' },
 ];
-type Cell = 'every' | 'throttle' | 'silent';
-const CELL_LABEL: Record<Cell, string> = { every: 'Every', throttle: '1 / 30 min', silent: 'Silent' };
+const DAY_ROWS: { day: NotifyDay; label: string }[] = [
+  { day: 'sun', label: 'Sun' },
+  { day: 'mon', label: 'Mon' },
+  { day: 'tue', label: 'Tue' },
+  { day: 'wed', label: 'Wed' },
+  { day: 'thu', label: 'Thu' },
+  { day: 'fri', label: 'Fri' },
+  { day: 'sat', label: 'Sat' },
+];
+const MODE_LABEL: Record<NotifyMode, string> = { off: 'Off', throttle: 'Throttle', normal: 'Normal' };
+const NEXT_MODE: Record<NotifyMode, NotifyMode> = { off: 'throttle', throttle: 'normal', normal: 'off' };
+const NORMAL_DAY: NotifySlots = { evening: 'normal', night: 'normal', day: 'normal' };
 
-/** Opt-in weekly plan the server applies to pushes (Bangladesh time); the matrix is view-only. */
-function QuietScheduleRow() {
+/** Per-day, per-slot push mode the server applies to this user's notifications (Bangladesh time). */
+function NotificationScheduleRow() {
   const me = useChat((s) => s.me);
   const ctrl = getController();
   const [error, setError] = useState<string | null>(null);
   if (!me) return null;
-  const on = me.quietSchedule ?? false;
-  const toggle = (v: boolean) => {
+  const schedule = Object.fromEntries(
+    DAY_ROWS.map(({ day }) => [day, me.notifySchedule?.[day] ?? NORMAL_DAY]),
+  ) as NotifySchedule;
+  const cycle = (day: NotifyDay, slot: keyof NotifySlots) => {
     setError(null);
-    ctrl.updateProfile({ quietSchedule: v }).catch((e: unknown) => setError(e instanceof Error ? e.message : 'Something went wrong.'));
+    const next = { ...schedule, [day]: { ...schedule[day], [slot]: NEXT_MODE[schedule[day][slot]] } };
+    ctrl.updateProfile({ notifySchedule: next }).catch((e: unknown) => setError(e instanceof Error ? e.message : 'Something went wrong.'));
   };
   return (
     <div className="list-item" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
-      <div className="row">
-        <div className="grow">
-          Quiet schedule
-          <div className="tiny muted">Fewer notifications in the evening, at night and on weekends.</div>
-        </div>
-        <Toggle label="Quiet schedule" checked={on} onChange={toggle} />
+      <div>
+        Notification schedule
+        <div className="tiny muted">Tap a cell to switch Off → Throttle → Normal.</div>
       </div>
-      {on && (
-        <>
-          <table className="schedule">
-            <thead>
-              <tr>
-                <th />
-                <th>00–10</th>
-                <th>10–19</th>
-                <th>19–20</th>
-                <th>20–24</th>
-              </tr>
-            </thead>
-            <tbody>
-              {SCHEDULE.map((r) => (
-                <tr key={r.days}>
-                  <th>{r.days}</th>
-                  {r.cells.map((c, i) => (
-                    <td key={i} className={c}>
-                      {CELL_LABEL[c]}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <div className="tiny muted">
-            Bangladesh time. Every: one notification per message. 1 / 30 min: at most one per sender every half hour. Silent: none; messages still arrive.
-          </div>
-        </>
-      )}
+      <table className="schedule">
+        <thead>
+          <tr>
+            <th />
+            {SLOT_COLS.map((c) => (
+              <th key={c.slot}>{c.label}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {DAY_ROWS.map(({ day, label }) => (
+            <tr key={day}>
+              <th>{label}</th>
+              {SLOT_COLS.map(({ slot, label: time }) => {
+                const mode = schedule[day][slot];
+                return (
+                  <td key={slot} className={mode}>
+                    <button type="button" aria-label={`${label} ${time}: ${MODE_LABEL[mode]}`} onClick={() => cycle(day, slot)}>
+                      {MODE_LABEL[mode]}
+                    </button>
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="tiny muted">
+        Bangladesh time. Normal: one notification per message. Throttle: at most one per sender every 30 minutes. Off: none; messages still arrive.
+      </div>
       {error && (
         <div className="error-text" role="alert">
           {error}

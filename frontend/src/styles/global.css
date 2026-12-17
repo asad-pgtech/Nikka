@@ -322,13 +322,15 @@ button.list-item:active { background: var(--surface-2); }
 .pz-balance { padding: 12px 14px; min-width: 0; }
 .pz-balance-num { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
 
-.schedule { width: 100%; border-collapse: separate; border-spacing: 2px; font-size: 0.72rem; text-align: center; }
+/* Settings: notification schedule */
+.schedule { width: 100%; border-collapse: separate; border-spacing: 2px; font-size: 0.72rem; text-align: center; table-layout: fixed; }
 .schedule th { font-weight: 500; opacity: 0.7; padding: 2px; }
-.schedule tbody th { text-align: left; white-space: nowrap; }
-.schedule td { padding: 6px 2px; border-radius: 6px; }
-.schedule td.every { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.schedule thead th:first-child, .schedule tbody th { width: 2.6rem; text-align: left; white-space: nowrap; }
+.schedule td { padding: 0; border-radius: 6px; }
+.schedule td button { width: 100%; padding: 8px 2px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; border-radius: 6px; }
+.schedule td.normal { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .schedule td.throttle { background: color-mix(in srgb, #f59e0b 22%, transparent); }
-.schedule td.silent { background: rgb(127 127 127 / 15%); opacity: 0.8; }
+.schedule td.off { background: rgb(127 127 127 / 15%); opacity: 0.8; }
 
 /* Settings: chat theme picker */
 .theme-tiles { display: flex; gap: 12px; flex-wrap: wrap; }

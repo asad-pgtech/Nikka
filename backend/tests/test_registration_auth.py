@@ -3,6 +3,7 @@ from __future__ import annotations
 from fastapi.testclient import TestClient
 
 from app.core.security import akey_message, b64e
+from app.services.quiet_schedule import ALL_NORMAL
 from tests.simclient import SimClient
 
 
@@ -61,8 +62,14 @@ def test_session_requires_valid_signature_and_single_use_nonce(client: TestClien
         "username": None,
         "discoverable": True,
         "show_last_seen": True,
-        "quiet_schedule": False,
+        "notify_schedule": ALL_NORMAL,
     }
+    sched = {**ALL_NORMAL, "fri": {"evening": "off", "night": "throttle", "day": "normal"}}
+    assert a.patch("/api/me", json={"notify_schedule": sched}).json()["notify_schedule"] == sched
+    bad_mode = {**sched, "fri": {"evening": "loud", "night": "off", "day": "off"}}
+    assert a.patch("/api/me", json={"notify_schedule": bad_mode}).status_code == 422
+    missing_day = {d: s for d, s in sched.items() if d != "sat"}
+    assert a.patch("/api/me", json={"notify_schedule": missing_day}).status_code == 422
     assert client.get("/api/me").status_code == 401
     assert client.get("/api/me", headers={"Authorization": "Bearer v1.x.1.y"}).status_code == 401
 

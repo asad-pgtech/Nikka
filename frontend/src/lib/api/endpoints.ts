@@ -1,5 +1,5 @@
 /** Typed REST endpoints. Mirrors docs/PROTOCOL.md. */
-import type { Friend, PublicUser, ServerConfig } from '@/domain/types';
+import type { Friend, NotifySchedule, PublicUser, ServerConfig } from '@/domain/types';
 
 export interface MeResponse {
   code: string;
@@ -7,7 +7,7 @@ export interface MeResponse {
   username?: string | null;
   discoverable: boolean;
   show_last_seen?: boolean;
-  quiet_schedule?: boolean;
+  notify_schedule?: NotifySchedule;
 }
 import { api } from './http';
 
@@ -35,7 +35,7 @@ export const Api = {
     }),
 
   me: () => api<MeResponse>('/me'),
-  updateMe: (body: { display_name?: string; username?: string; discoverable?: boolean; show_last_seen?: boolean; quiet_schedule?: boolean }) =>
+  updateMe: (body: { display_name?: string; username?: string; discoverable?: boolean; show_last_seen?: boolean; notify_schedule?: NotifySchedule }) =>
     api<MeResponse>('/me', { method: 'PATCH', body }),
   deleteMe: () => api('/me', { method: 'DELETE', expect: 'none' }),
 
